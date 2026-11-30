@@ -113,7 +113,7 @@ services:
     container_name: atom-fuseki
     restart: unless-stopped
     environment:
-      - ADMIN_PASSWORD=${FUSEKI_ADMIN_PASSWORD:-admin123}
+      - ADMIN_PASSWORD=${FUSEKI_ADMIN_PASSWORD:?set FUSEKI_ADMIN_PASSWORD in .env}
     volumes:
       - fuseki_data:/fuseki
     ports:
