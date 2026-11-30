@@ -155,6 +155,70 @@ class SearchAccessFilterService
     }
 
     /**
+     * Whether an embargo withholds this kind of file (140 master, 141 reference,
+     * 142 thumbnail) of a record. An embargo also covers everything below its
+     * record (Dr Pieterse, 30 Nov 2026), except one on the root. The types follow
+     * EmbargoService: thumbnails are withheld by full and metadata_only, the other
+     * files by every type except partial. A user with an exception on that embargo
+     * is not held back by it. Staff bypass is the caller's decision.
+     */
+    public function isFileEmbargoed(int $objectId, int $usageId, ?int $userId = null): bool
+    {
+        if ($objectId <= 1 || !$this->has('rights_embargo')) {
+            return false;
+        }
+        $node = DB::table('information_object')->where('id', $objectId)->first(['lft', 'rgt']);
+        if (!$node) {
+            return false;
+        }
+        $today = date('Y-m-d');
+        $embargoes = DB::table('rights_embargo as e')
+            ->join('information_object as io', 'io.id', '=', 'e.object_id')
+            ->where('io.id', '<>', 1)->where('io.lft', '<=', $node->lft)->where('io.rgt', '>=', $node->rgt)
+            ->where('e.status', 'active')
+            ->where(function ($q) use ($today) {
+                $q->whereNull('e.start_date')->orWhere('e.start_date', '<=', $today);
+            })
+            ->where(function ($q) use ($today) {
+                $q->whereNull('e.end_date')->orWhere('e.end_date', '>=', $today);
+            })
+            ->get(['e.id', 'e.embargo_type']);
+        foreach ($embargoes as $e) {
+            $withholds = 142 === $usageId ? in_array($e->embargo_type, ['full', 'metadata_only'], true) : 'partial' !== $e->embargo_type;
+            if ($withholds && !($userId && $this->hasEmbargoException((int) $e->id, $userId))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function hasEmbargoException(int $embargoId, int $userId): bool
+    {
+        if (!$this->has('embargo_exception')) {
+            return false;
+        }
+        $today = date('Y-m-d');
+
+        return DB::table('embargo_exception')->where('embargo_id', $embargoId)
+            ->where(function ($q) use ($userId) {
+                $q->where(function ($u) use ($userId) {
+                    $u->where('exception_type', 'user')->where('exception_id', $userId);
+                })->orWhere(function ($g) use ($userId) {
+                    $g->where('exception_type', 'group')
+                        ->whereIn('exception_id', DB::table('acl_user_group')->where('user_id', $userId)->select('group_id'));
+                });
+            })
+            ->where(function ($q) use ($today) {
+                $q->whereNull('valid_from')->orWhere('valid_from', '<=', $today);
+            })
+            ->where(function ($q) use ($today) {
+                $q->whereNull('valid_until')->orWhere('valid_until', '>=', $today);
+            })
+            ->exists();
+    }
+
+    /**
      * Records the user holds an active object access grant for (approved access
      * requests), with descendants where the grant includes them.
      *

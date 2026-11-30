@@ -56,6 +56,16 @@ class AclService
             }
         }
         
+        // Reading a draft description also takes viewDraft, as base AtoM's QubitAcl
+        // requires. Without this, pages that rely on this check alone (the library
+        // page) showed drafts to anyone who may read published records (30 Nov 2026).
+        if (in_array('read', (array) $action, true) && self::isDraft($resource) && !self::check($resource, 'viewDraft', $user)) {
+            $action = array_values(array_diff((array) $action, ['read']));
+            if (!$action) {
+                return false;
+            }
+        }
+
         // No authenticated user means ANONYMOUS, not "denied". Returning false
         // here refused every anonymous visitor in every module that calls this
         // service, regardless of publication status and regardless of the
@@ -98,6 +108,17 @@ class AclService
         }
         
         return self::checkSingleAction($resource, $action, $user, $groups);
+    }
+
+    /** A description whose publication status is not Published. Other objects are never drafts. */
+    private static function isDraft(?object $resource): bool
+    {
+        $id = (int) ($resource->id ?? 0);
+        if ($id <= 1 || !DB::table('information_object')->where('id', $id)->exists()) {
+            return false;
+        }
+
+        return 160 !== (int) DB::table('status')->where('object_id', $id)->where('type_id', 158)->value('status_id');
     }
 
     private static function checkSingleAction(?object $resource, string $action, object $user, array $groups): bool
