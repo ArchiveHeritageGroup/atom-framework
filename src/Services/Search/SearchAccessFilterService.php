@@ -146,12 +146,15 @@ class SearchAccessFilterService
 
     /**
      * Whether a record page must be refused: classification, donor
-     * restriction, full embargo. ICIP and ODRL are left to their plugins'
-     * own page flows (see getRestrictedObjectIds).
+     * restriction, full embargo, and an ODRL prohibition on use (search already
+     * hides those records; no research plugin page flow guards the record page,
+     * its exports or its files, so they leaked on 30 Nov 2026). ICIP is left to
+     * its own flow, which carries the steward and acknowledgement exceptions.
      */
     public function isRestricted(int $objectId, ?int $userId): bool
     {
-        return in_array($objectId, $this->getRestrictedObjectIds($userId, false), true);
+        return in_array($objectId, $this->getRestrictedObjectIds($userId, false), true)
+            || (!$this->getUserContext($userId)['is_administrator'] && in_array($objectId, $this->odrlRestricted(), true));
     }
 
     /**
