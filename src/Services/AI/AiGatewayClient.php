@@ -52,7 +52,11 @@ class AiGatewayClient
 
     public function __construct(array $config = [])
     {
-        $this->baseUrl = rtrim((string) ($config['base_url'] ?? self::DEFAULT_BASE_URL), '/');
+        // The AHG-hosted gateway unless the site sets its own base_url (Admin >
+        // AI settings, feature "gateway"). Nothing is sent anywhere without an
+        // API key. A site whose records must stay local sets base_url to its own
+        // gateway or proxy.
+        $this->baseUrl = rtrim((string) (($config['base_url'] ?? '') ?: self::DEFAULT_BASE_URL), '/');
         $this->apiKey = (string) ($config['api_key'] ?? '');
         $this->timeout = (int) ($config['timeout'] ?? 120);
         $this->embeddingModel = (string) ($config['embedding_model'] ?? self::DEFAULT_EMBEDDING_MODEL);
@@ -64,6 +68,11 @@ class AiGatewayClient
      * api_key falls back to feature='general' (the existing key location) so the
      * client is usable the moment any gateway-scoped key is configured.
      */
+    public function getBaseUrl(): string
+    {
+        return $this->baseUrl;
+    }
+
     public static function fromSettings(): self
     {
         $config = [];

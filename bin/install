@@ -243,13 +243,16 @@ ahgSecurityClearancePlugin sfEacPlugin sfEadPlugin sfIsaarPlugin sfIsadPlugin \
 arDacsPlugin sfIsdfPlugin sfIsdiahPlugin sfModsPlugin sfRadPlugin sfSkosPlugin \
 ahgDisplayPlugin ahgSettingsPlugin"
 
+# Private, unpredictable scratch folder (fixed /tmp names could be pre-created by another user).
+PL_TMP=$(mktemp -d)
+
 # Read WITHOUT swallowing errors, so a failure is distinguishable from an empty list.
 # stderr, minus mysql's unavoidable "password on the command line" warning -
 # that is noise, not a failure, and treating it as one aborts every run.
 PLUGIN_READ_ERR=$(mysql -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASS" "$DB_NAME" \
-    -N -e "SELECT value FROM setting_i18n WHERE id = 1 AND culture = 'en';" 2>&1 >/tmp/.ahg_plugins_cur \
+    -N -e "SELECT value FROM setting_i18n WHERE id = 1 AND culture = 'en';" 2>&1 >"$PL_TMP/cur" \
     | grep -v "Using a password on the command line" || true)
-CURRENT_PLUGINS=$(cat /tmp/.ahg_plugins_cur 2>/dev/null)
+CURRENT_PLUGINS=$(cat "$PL_TMP/cur" 2>/dev/null)
 
 if [ -n "$PLUGIN_READ_ERR" ]; then
     echo -e "  ${RED}✗${NC} Could not read the plugin list - NOT modifying it."
@@ -262,8 +265,8 @@ elif [ -z "$CURRENT_PLUGINS" ]; then
     php -r '
         $want = preg_split("/\s+/", trim($argv[1]));
         echo serialize(array_values(array_filter($want)));
-    ' "$REQUIRED_PLUGINS" > /tmp/.ahg_plugins_new
-    NEW_SER=$(cat /tmp/.ahg_plugins_new)
+    ' "$REQUIRED_PLUGINS" > "$PL_TMP/new"
+    NEW_SER=$(cat "$PL_TMP/new")
     mysql_cmd -e "UPDATE setting_i18n SET value = '$(printf '%s' "$NEW_SER" | sed "s/'/''/g")' WHERE id = 1 AND culture = 'en';"
     echo -e "  ${GREEN}✓${NC} Plugin list initialised"
 else
@@ -272,7 +275,7 @@ else
     printf '%s' "$CURRENT_PLUGINS" > "$BK"
 
     php -r '
-        $cur  = trim(file_get_contents("/tmp/.ahg_plugins_cur"));
+        $cur  = trim(file_get_contents($argv[2] . "/cur"));
         $want = preg_split("/\s+/", trim($argv[1]));
         $list = @unserialize($cur, ["allowed_classes" => false]);
         if (!is_array($list)) { fwrite(STDERR, "UNPARSEABLE"); exit(2); }
@@ -281,21 +284,21 @@ else
         foreach ($want as $p) {
             if ($p !== "" && !in_array($p, $list, true)) { $list[] = $p; $added[] = $p; }
         }
-        file_put_contents("/tmp/.ahg_plugins_new", serialize(array_values($list)));
-        file_put_contents("/tmp/.ahg_plugins_msg", $before . " -> " . count($list)
+        file_put_contents($argv[2] . "/new", serialize(array_values($list)));
+        file_put_contents($argv[2] . "/msg", $before . " -> " . count($list)
             . (count($added) ? " (added: " . implode(", ", $added) . ")" : " (nothing to add)"));
-    ' "$REQUIRED_PLUGINS" 2>/tmp/.ahg_plugins_php_err
-    if [ -s /tmp/.ahg_plugins_php_err ]; then
+    ' "$REQUIRED_PLUGINS" "$PL_TMP" 2>"$PL_TMP/php_err"
+    if [ -s "$PL_TMP/php_err" ]; then
         echo -e "  ${RED}✗${NC} Existing plugin list could not be parsed - NOT modifying it."
         echo "     Backed up as-is: $BK"
     else
-        NEW_SER=$(cat /tmp/.ahg_plugins_new)
+        NEW_SER=$(cat "$PL_TMP/new")
         mysql_cmd -e "UPDATE setting_i18n SET value = '$(printf '%s' "$NEW_SER" | sed "s/'/''/g")' WHERE id = 1 AND culture = 'en';"
-        echo -e "  ${GREEN}✓${NC} Plugin list merged: $(cat /tmp/.ahg_plugins_msg)"
+        echo -e "  ${GREEN}✓${NC} Plugin list merged: $(cat "$PL_TMP/msg")"
         echo -e "    Previous list backed up: $BK"
     fi
 fi
-rm -f /tmp/.ahg_plugins_cur /tmp/.ahg_plugins_new /tmp/.ahg_plugins_msg /tmp/.ahg_plugins_php_err
+rm -rf "$PL_TMP"
 
 # =============================================================================
 # Step 6: Clear cache

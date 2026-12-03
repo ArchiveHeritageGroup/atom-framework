@@ -31,6 +31,23 @@ server {
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
+    # Digital objects (security review, 3 Dec 2026). Every file under /uploads/r/
+    # goes through AtoM, which checks permissions (drafts, ACL, embargo,
+    # classification) and hands the file back through the internal /private/
+    # location with X-Accel-Redirect - the same as base AtoM's own nginx config.
+    # "^~" stops the static-asset regex below from serving a master directly.
+    location ^~ /uploads/r/ {
+        location ~* ^/uploads/r/[^/]+/conf/[^/]+\.(png|jpe?g|gif|svg|webp)$ {
+            expires 7d;
+        }
+        try_files /nonexistent /index.php?$args;
+    }
+
+    location /private/ {
+        internal;
+        alias {{ATOM_PATH}}/;
+    }
+
     location / {
         try_files $uri /index.php$is_args$args;
     }

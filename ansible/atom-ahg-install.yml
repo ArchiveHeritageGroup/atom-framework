@@ -12,14 +12,14 @@
     atom_group: "www-data"
     db_name: "atom"
     db_user: "atom"
-    db_password: "{{ vault_db_password | default('AtoM@123') }}"
+    db_password: "{{ vault_db_password }}"
     ahg_github_org: "ArchiveHeritageGroup"
     framework_repo: "https://github.com/{{ ahg_github_org }}/atom-framework.git"
     plugins_repo: "https://github.com/{{ ahg_github_org }}/atom-ahg-plugins.git"
     framework_branch: "main"
     php_version: "8.3"
     php_memory_limit: "512M"
-    elasticsearch_version: "5.6.16"
+    elasticsearch_version: "7.10.2"
     elasticsearch_heap_size: "512m"
     site_base_url: "https://{{ inventory_hostname }}"
     site_title: "AtoM Archive"
@@ -164,14 +164,14 @@
 
     - name: Elasticsearch | Add repository
       apt_repository:
-        repo: "deb https://artifacts.elastic.co/packages/5.x/apt stable main"
+        repo: "deb https://artifacts.elastic.co/packages/oss-7.x/apt stable main"
         state: present
       when: install_level == "full"
       tags: [elasticsearch]
 
     - name: Elasticsearch | Install
       apt:
-        name: "elasticsearch={{ elasticsearch_version }}"
+        name: "elasticsearch-oss={{ elasticsearch_version }}"
         state: present
       when: install_level == "full"
       tags: [elasticsearch]

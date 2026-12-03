@@ -17,20 +17,23 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /build
 
-ARG ATOM_VERSION=2.10.x
-RUN git clone -b stable/${ATOM_VERSION} --depth 1 https://github.com/artefactual/atom.git /build/atom
+# Pinned releases, not moving branches (security review, 3 Dec 2026).
+# Raise these to the release you have reviewed.
+ARG ATOM_REF=v2.10.2
+RUN git clone -b ${ATOM_REF} --depth 1 https://github.com/artefactual/atom.git /build/atom
 
 WORKDIR /build/atom
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-ARG FRAMEWORK_BRANCH=main
-RUN git clone -b ${FRAMEWORK_BRANCH} --depth 1 \
+ARG FRAMEWORK_REF=v2.19.62
+RUN git clone -b ${FRAMEWORK_REF} --depth 1 \
     https://github.com/ArchiveHeritageGroup/atom-framework.git /build/atom/atom-framework
     
 WORKDIR /build/atom/atom-framework
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-RUN git clone -b ${FRAMEWORK_BRANCH} --depth 1 \
+ARG PLUGINS_REF=v3.121.258
+RUN git clone -b ${PLUGINS_REF} --depth 1 \
     https://github.com/ArchiveHeritageGroup/atom-ahg-plugins.git /build/atom/atom-ahg-plugins
 
 # Stage 2: Production

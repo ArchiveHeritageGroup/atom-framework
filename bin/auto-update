@@ -1,5 +1,5 @@
 #!/bin/bash
-# auto-update — Pull latest code from GitHub for framework + plugins, safely.
+# auto-update - Move framework + plugins to their newest release tags, safely.
 #
 # Safety model (issue #72):
 #   - flock guard: never two runs at once
@@ -20,6 +20,7 @@
 #   AUTO_UPDATE_ENABLED=1
 #   AUTO_UPDATE_FREQUENCY=daily          # daily|weekly (used by --install-cron)
 #   AUTO_UPDATE_NOTIFY_EMAIL=ops@example.org
+#   AUTO_UPDATE_VERIFY_TAGS=0            # 1 = only move to signed release tags
 #
 # Webhook (GitHub push -> auto-deploy):
 #   Configure GitHub webhook to POST to /api/v1/webhook/deploy with the .env secret.
@@ -42,8 +43,26 @@ mkdir -p "${LOG_DIR}" 2>/dev/null || true
 AUTO_UPDATE_ENABLED="${AUTO_UPDATE_ENABLED:-1}"
 AUTO_UPDATE_FREQUENCY="${AUTO_UPDATE_FREQUENCY:-daily}"
 AUTO_UPDATE_NOTIFY_EMAIL="${AUTO_UPDATE_NOTIFY_EMAIL:-}"
-# shellcheck disable=SC1090
-[ -f "${CONF_FILE}" ] && source "${CONF_FILE}"
+AUTO_UPDATE_VERIFY_TAGS="${AUTO_UPDATE_VERIFY_TAGS:-0}"
+# The config is written by the web app, so it is read as data, never sourced:
+# sourcing it ran "$(...)" in the notify email as root (security review, 3 Dec 2026).
+# Only the three known keys are taken, and only values of the expected shape.
+if [ -f "${CONF_FILE}" ]; then
+    while IFS='=' read -r _k _v; do
+        _v="${_v%$'\r'}"
+        case "${_k}" in
+            AUTO_UPDATE_ENABLED)      [[ "${_v}" =~ ^[01]$ ]] && AUTO_UPDATE_ENABLED="${_v}" ;;
+            AUTO_UPDATE_FREQUENCY)    [[ "${_v}" =~ ^(daily|weekly)$ ]] && AUTO_UPDATE_FREQUENCY="${_v}" ;;
+            AUTO_UPDATE_VERIFY_TAGS)  [[ "${_v}" =~ ^[01]$ ]] && AUTO_UPDATE_VERIFY_TAGS="${_v}" ;;
+            AUTO_UPDATE_NOTIFY_EMAIL) [[ "${_v}" =~ ^[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] && AUTO_UPDATE_NOTIFY_EMAIL="${_v}" ;;
+        esac
+    done < "${CONF_FILE}"
+fi
+
+# Updates run as the owner of the checkout, never as root: git and "php symfony cc"
+# as root run hooks and config from a tree others can write, and leave root-owned
+# cache files behind.
+RUN_AS="$(stat -c %U "${FRAMEWORK_PATH}")"
 
 MODE="run"
 case "${1:-}" in
@@ -69,10 +88,14 @@ if [ "${MODE}" = "install-cron" ]; then
     else
         SCHEDULE="0 2 * * *"   # daily 02:00
     fi
+    if [ "${RUN_AS}" = "root" ]; then
+        echo "ERROR: ${FRAMEWORK_PATH} is owned by root; give the checkout to the deploy user first." >&2
+        exit 1
+    fi
     cat > "${CRON_FILE}" <<EOF
 # AtoM Heratio auto-update (managed by bin/auto-update --install-cron)
 # Frequency: ${AUTO_UPDATE_FREQUENCY}
-${SCHEDULE} root cd ${FRAMEWORK_PATH} && bash bin/auto-update --cron >> ${LOG_FILE} 2>&1
+${SCHEDULE} ${RUN_AS} cd ${FRAMEWORK_PATH} && bash bin/auto-update --cron >> ${LOG_FILE} 2>&1
 EOF
     chmod 644 "${CRON_FILE}"
     echo "Installed ${CRON_FILE} (${AUTO_UPDATE_FREQUENCY}, ${SCHEDULE})."
@@ -86,6 +109,13 @@ if [ "${MODE}" = "uninstall-cron" ]; then
     fi
     rm -f "${CRON_FILE}" && echo "Removed ${CRON_FILE}." || echo "No cron file to remove."
     exit 0
+fi
+
+# ---- Never update as root (see RUN_AS above) ----------------------------
+if [ "$(id -u)" -eq 0 ]; then
+    log "Refusing to run as root. Run as ${RUN_AS}: sudo -u ${RUN_AS} bash bin/auto-update ${1:-}"
+    log "An old root cron line can be replaced with: sudo bash bin/auto-update --install-cron"
+    exit 1
 fi
 
 # ---- Cron-mode enable toggle --------------------------------------------
@@ -141,6 +171,21 @@ log "Starting auto-update (mode=${MODE})..."
 # Sets globals REPO_BEFORE / REPO_AFTER (no stdout capture — log() writes to
 # stdout, so the function must not also echo its return value).
 REPO_BEFORE=""; REPO_AFTER=""
+# Newest release tag (vX.Y.Z) that moves this checkout forward, never the tip of
+# a branch: releases are what was reviewed (security review, 3 Dec 2026). With
+# AUTO_UPDATE_VERIFY_TAGS=1 the tag must also carry a valid signature.
+release_target() {
+    git fetch --quiet --tags origin >/dev/null 2>&1 || return 1
+    local tag; tag=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+    [ -n "${tag}" ] || return 1
+    git merge-base --is-ancestor HEAD "${tag}^{commit}" 2>/dev/null || return 1
+    if [ "${AUTO_UPDATE_VERIFY_TAGS}" = "1" ] && ! git verify-tag "${tag}" >/dev/null 2>&1; then
+        log "  release tag ${tag} has no valid signature"
+        return 1
+    fi
+    echo "${tag}"
+}
+
 update_repo() {
     local label="$1" path="$2"
     REPO_BEFORE=""; REPO_AFTER=""
@@ -154,11 +199,11 @@ update_repo() {
     REPO_AFTER="${REPO_BEFORE}"
 
     if $DRY_RUN; then
-        git fetch origin main >/dev/null 2>&1
-        local remote; remote=$(git rev-parse origin/main 2>/dev/null)
+        local target; target=$(release_target) || { log "  ${label}: no usable release tag"; return 0; }
+        local remote; remote=$(git rev-parse "${target}^{commit}" 2>/dev/null)
         if [ "${REPO_BEFORE}" != "${remote}" ]; then
-            log "  ${label}: updates available (${REPO_BEFORE:0:8} -> ${remote:0:8})"
-            (git log --oneline HEAD..origin/main | sed 's/^/      /') | tee -a "${LOG_FILE}"
+            log "  ${label}: ${target} available (${REPO_BEFORE:0:8} -> ${remote:0:8})"
+            (git log --oneline "HEAD..${target}" | sed 's/^/      /') | tee -a "${LOG_FILE}"
         else
             log "  ${label}: up to date"
         fi
@@ -171,8 +216,12 @@ update_repo() {
         return 0
     fi
 
-    git fetch origin main >/dev/null 2>&1
-    git reset --hard origin/main >/dev/null 2>&1
+    local target; target=$(release_target) || {
+        log "  ${label}: no usable release tag - not updated"
+        WARNINGS="${WARNINGS}${label} not updated (no usable release tag); "
+        return 0
+    }
+    git reset --hard "${target}^{commit}" >/dev/null 2>&1
     REPO_AFTER=$(git rev-parse HEAD 2>/dev/null)
     if [ "${REPO_BEFORE}" != "${REPO_AFTER}" ]; then
         log "  ${label}: updated ${REPO_BEFORE:0:8} -> ${REPO_AFTER:0:8}"

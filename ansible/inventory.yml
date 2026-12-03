@@ -23,7 +23,7 @@ all:
               install_level: framework_only
               db_name: atom
               db_user: atom
-              db_password: "AtoM@123"
+              db_password: "{{ vault_db_password }}"
               atom_root: /usr/share/nginx/atom
               site_base_url: https://test.theahg.co.za
               

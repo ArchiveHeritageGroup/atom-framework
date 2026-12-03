@@ -9,14 +9,16 @@ use AtomExtensions\Controllers\AdminDisplaySettingsController;
 header('Content-Type: application/json');
 header('X-Content-Type-Options: nosniff');
 
-// Check admin authorization
+// Check admin authorization; refuse whenever an administrator cannot be confirmed.
+$isAdmin = false;
 if (class_exists('sfContext') && sfContext::hasInstance()) {
     $user = sfContext::getInstance()->getUser();
-    if (!$user || !$user->isAuthenticated() || !$user->hasCredential('administrator')) {
-        http_response_code(403);
-        echo json_encode(['success' => false, 'error' => 'Unauthorized']);
-        exit;
-    }
+    $isAdmin = $user && $user->isAuthenticated() && $user->hasCredential('administrator');
+}
+if (!$isAdmin) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'error' => 'Unauthorized']);
+    exit;
 }
 
 $controller = new AdminDisplaySettingsController();

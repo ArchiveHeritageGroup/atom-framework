@@ -153,11 +153,67 @@ class CsrfService
         // that already has _csrf_token). Exempt them here rather than log a
         // spurious "token missing" for every base-form POST (e.g.
         // object/addDigitalObject).
-        if (!empty($_POST['_csrf_token'])) {
+        //
+        // But only from our own pages: the field's mere presence was trusted, so a
+        // cross-site POST carrying _csrf_token=x passed every AhgController action
+        // that never binds an sfForm (security review, 3 Dec 2026). A browser
+        // always names the posting page in Origin (or at least Referer).
+        if (!empty($_POST['_csrf_token']) && self::isSameOrigin()) {
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Whether the request names this site as the page it was sent from: Origin,
+     * or Referer when a browser leaves Origin out. No header at all is not
+     * same-origin.
+     */
+    public static function isSameOrigin(): bool
+    {
+        $source = self::sourceHost();
+
+        return null !== $source && $source === self::ownHost();
+    }
+
+    /**
+     * Whether a browser says the request was sent from another site. A request
+     * with neither header (API clients, scripts) is not called cross-site here:
+     * the token check decides for those.
+     */
+    public static function isCrossSite(): bool
+    {
+        $source = self::sourceHost();
+
+        return null !== $source && $source !== self::ownHost();
+    }
+
+    private static function sourceHost(): ?string
+    {
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        $url = '' !== $origin ? $origin : ($_SERVER['HTTP_REFERER'] ?? '');
+        if ('' === $url) {
+            return null;
+        }
+        if ('null' === $url) {
+            return '';
+        }
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!is_string($host) || '' === $host) {
+            return '';
+        }
+        $port = parse_url($url, PHP_URL_PORT);
+
+        return strtolower($host).($port ? ':'.$port : '');
+    }
+
+    private static function ownHost(): string
+    {
+        $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+
+        // Default ports are left out of Origin, so drop them here too.
+        return preg_replace('/:(80|443)$/', '', $host);
     }
 
     /**

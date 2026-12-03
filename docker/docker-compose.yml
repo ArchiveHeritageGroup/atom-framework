@@ -15,7 +15,7 @@ services:
     environment:
       - ATOM_MYSQL_DSN=mysql:host=mysql;port=3306;dbname=atom;charset=utf8mb4
       - ATOM_MYSQL_USERNAME=atom
-      - ATOM_MYSQL_PASSWORD=${MYSQL_PASSWORD:-AtoM@123}
+      - ATOM_MYSQL_PASSWORD=${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
       - ATOM_ES_HOST=elasticsearch
       - ATOM_MEMCACHE_HOST=memcached
       - ATOM_SITE_BASE_URL=${SITE_BASE_URL:-http://localhost:8080}
@@ -32,14 +32,14 @@ services:
     container_name: atom-mysql
     restart: unless-stopped
     environment:
-      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-rootpassword}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
       - MYSQL_DATABASE=atom
       - MYSQL_USER=atom
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-AtoM@123}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     volumes:
       - mysql_data:/var/lib/mysql
     ports:
-      - "${MYSQL_PORT:-3306}:3306"
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
     networks:
       - atom-network
     command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4
@@ -50,7 +50,7 @@ services:
       retries: 5
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:5.6.16
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.10.2
     container_name: atom-elasticsearch
     restart: unless-stopped
     environment:
@@ -66,7 +66,7 @@ services:
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
     ports:
-      - "${ES_PORT:-9200}:9200"
+      - "127.0.0.1:${ES_PORT:-9200}:9200"
     networks:
       - atom-network
     healthcheck:
@@ -101,7 +101,7 @@ services:
     environment:
       - ATOM_MYSQL_DSN=mysql:host=mysql;port=3306;dbname=atom;charset=utf8mb4
       - ATOM_MYSQL_USERNAME=atom
-      - ATOM_MYSQL_PASSWORD=${MYSQL_PASSWORD:-AtoM@123}
+      - ATOM_MYSQL_PASSWORD=${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     volumes:
       - atom_uploads:/usr/share/nginx/atom/uploads
     command: php symfony jobs:worker
@@ -113,11 +113,11 @@ services:
     container_name: atom-fuseki
     restart: unless-stopped
     environment:
-      - ADMIN_PASSWORD=${FUSEKI_ADMIN_PASSWORD:-admin123}
+      - ADMIN_PASSWORD=${FUSEKI_ADMIN_PASSWORD:?Set FUSEKI_ADMIN_PASSWORD in .env}
     volumes:
       - fuseki_data:/fuseki
     ports:
-      - "${FUSEKI_PORT:-3030}:3030"
+      - "127.0.0.1:${FUSEKI_PORT:-3030}:3030"
     networks:
       - atom-network
     profiles:
@@ -129,11 +129,11 @@ services:
     restart: unless-stopped
     environment:
       - CANTALOUPE_ENDPOINT_ADMIN_ENABLED=true
-      - CANTALOUPE_ENDPOINT_ADMIN_SECRET=${CANTALOUPE_ADMIN_SECRET:-secret123}
+      - CANTALOUPE_ENDPOINT_ADMIN_SECRET=${CANTALOUPE_ADMIN_SECRET:?Set CANTALOUPE_ADMIN_SECRET in .env}
     volumes:
       - atom_uploads:/images:ro
     ports:
-      - "${CANTALOUPE_PORT:-8182}:8182"
+      - "127.0.0.1:${CANTALOUPE_PORT:-8182}:8182"
     networks:
       - atom-network
     profiles:

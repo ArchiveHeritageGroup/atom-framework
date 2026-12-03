@@ -25,7 +25,7 @@ return array (
         'pooling' => true,
         'dsn' => '${ATOM_MYSQL_DSN:-mysql:host=mysql;dbname=atom;charset=utf8mb4}',
         'username' => '${ATOM_MYSQL_USERNAME:-atom}',
-        'password' => '${ATOM_MYSQL_PASSWORD:-AtoM@123}',
+        'password' => '${ATOM_MYSQL_PASSWORD:?ATOM_MYSQL_PASSWORD must be set}',
       ),
     ),
   ),

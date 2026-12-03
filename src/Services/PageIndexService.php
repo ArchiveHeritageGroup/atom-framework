@@ -46,7 +46,9 @@ class PageIndexService
         // Route OCR through the AHG AI gateway (keyed) instead of the direct
         // :5006 node. The gateway exposes the legacy HTR/OCR service under
         // /ai/v1/htr/legacy/* → callOcrService appends /ocr/extract (2026-06-15).
-        $this->ocrEndpoint = 'https://ai.theahg.co.za/ai/v1/htr/legacy';
+        // The site's own gateway base_url when set, as every other AI call uses
+        // (security review, 3 Dec 2026: this host was hardcoded).
+        $this->ocrEndpoint = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->getBaseUrl().'/htr/legacy';
 
         // Gateway key (X-API-Key), preferring the 'gateway' feature then 'general'.
         try {

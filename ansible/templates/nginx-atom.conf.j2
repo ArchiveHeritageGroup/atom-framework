@@ -27,6 +27,12 @@ server {
     location ~ ^/uploads/r/ {
         rewrite ^/uploads/r/(.*)$ /index.php?r=$1 last;
     }
+
+    # AtoM hands checked files back through here (X-Accel-Redirect: /private/...).
+    location /private/ {
+        internal;
+        alias {{ atom_root }}/;
+    }
     
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2)$ {
         expires 1y;

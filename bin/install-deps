@@ -161,7 +161,17 @@ fi
 # Composer
 if ! command -v composer &> /dev/null; then
     echo -e "  ${YELLOW}→${NC} Installing Composer..."
-    curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer > /dev/null 2>&1
+    # Checked against the published installer signature before it runs
+    # (https://getcomposer.org/doc/faqs/how-to-install-composer-programmatically.md).
+    CI_TMP=$(mktemp -d)
+    curl -fsSL https://getcomposer.org/installer -o "$CI_TMP/installer.php"
+    CI_SIG=$(curl -fsSL https://composer.github.io/installer.sig)
+    if [ -n "$CI_SIG" ] && [ "$CI_SIG" = "$(php -r 'echo hash_file("sha384", $argv[1]);' "$CI_TMP/installer.php")" ]; then
+        php "$CI_TMP/installer.php" --install-dir=/usr/local/bin --filename=composer > /dev/null 2>&1
+    else
+        echo -e "  ${RED}✗${NC} Composer installer signature mismatch - not installed" >&2
+    fi
+    rm -rf "$CI_TMP"
     echo -e "  ${GREEN}✓${NC} Composer installed"
 else
     echo -e "  ${GREEN}✓${NC} Composer already installed"
@@ -170,8 +180,8 @@ fi
 # Node.js (LTS)
 if ! command -v node &> /dev/null; then
     echo -e "  ${YELLOW}→${NC} Installing Node.js LTS..."
-    curl -fsSL https://deb.nodesource.com/setup_lts.x | bash - > /dev/null 2>&1
-    apt-get install -y -qq nodejs > /dev/null 2>&1
+    # From the distribution's signed archive; no remote script piped to a shell.
+    apt-get install -y -qq nodejs npm > /dev/null 2>&1
     echo -e "  ${GREEN}✓${NC} Node.js installed"
 else
     echo -e "  ${GREEN}✓${NC} Node.js already installed"
@@ -332,7 +342,7 @@ if [ "$INSTALL_PRESERVE" = true ]; then
     if ! command -v sf &> /dev/null; then
         echo -e "  ${YELLOW}→${NC} Installing Siegfried..."
         # Add Siegfried repo
-        curl -sL "http://keyserver.ubuntu.com/pks/lookup?op=get&search=0x20F802FE798E6857" | gpg --dearmor > /usr/share/keyrings/siegfried-archive-keyring.gpg 2>/dev/null
+        curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x20F802FE798E6857" | gpg --dearmor > /usr/share/keyrings/siegfried-archive-keyring.gpg 2>/dev/null
         echo "deb [signed-by=/usr/share/keyrings/siegfried-archive-keyring.gpg] https://www.itforarchivists.com/ buster main" > /etc/apt/sources.list.d/siegfried.list
         apt-get update -qq 2>/dev/null
         apt-get install -y -qq siegfried > /dev/null 2>&1
