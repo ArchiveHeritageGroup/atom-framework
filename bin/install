@@ -76,18 +76,26 @@ fi
 
 DB_HOST=$(php -r "\$c=require('${CONFIG_FILE}'); preg_match('/host=([^;]+)/', \$c['all']['propel']['param']['dsn'] ?? '', \$m); echo \$m[1] ?? 'localhost';")
 DB_USER=$(php -r "\$c=require('${CONFIG_FILE}'); echo \$c['all']['propel']['param']['username'] ?? 'atom';")
-DB_PASS=$(php -r "\$c=require('${CONFIG_FILE}'); echo \$c['all']['propel']['param']['password'] ?? '';")
 DB_NAME=$(php -r "\$c=require('${CONFIG_FILE}'); preg_match('/dbname=([^;]+)/', \$c['all']['propel']['param']['dsn'] ?? '', \$m); echo \$m[1] ?? 'atom';")
 
 echo -e "${YELLOW}Database:${NC} $DB_NAME @ $DB_HOST"
 
-# MySQL command wrapper to suppress password warning
+# The password goes to mysql through a private option file, never on the command
+# line, where any user on the host could read it from the process list.
+DB_CNF=$(mktemp)
+chmod 600 "$DB_CNF"
+trap 'rm -f "$DB_CNF"' EXIT
+php -r '$p = (require $argv[1])["all"]["propel"]["param"];
+    $q = fn ($v) => "\"".str_replace(["\\", "\""], ["\\\\", "\\\""], (string) $v)."\"";
+    echo "[client]\nhost=", $q($argv[2]), "\nuser=", $q($p["username"] ?? "atom"), "\npassword=", $q($p["password"] ?? ""), "\n";' \
+    "$CONFIG_FILE" "$DB_HOST" > "$DB_CNF" || { echo -e "${RED}Error: could not read the database settings${NC}"; exit 1; }
+
 mysql_cmd() {
-    mysql -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASS" "$DB_NAME" "$@" 2>/dev/null
+    mysql --defaults-extra-file="$DB_CNF" "$DB_NAME" "$@" 2>/dev/null
 }
 
 mysql_cmd_file() {
-    mysql -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASS" "$DB_NAME" < "$1" 2>/dev/null
+    mysql --defaults-extra-file="$DB_CNF" "$DB_NAME" < "$1" 2>/dev/null
 }
 
 # =============================================================================
@@ -247,9 +255,8 @@ ahgDisplayPlugin ahgSettingsPlugin"
 PL_TMP=$(mktemp -d)
 
 # Read WITHOUT swallowing errors, so a failure is distinguishable from an empty list.
-# stderr, minus mysql's unavoidable "password on the command line" warning -
-# that is noise, not a failure, and treating it as one aborts every run.
-PLUGIN_READ_ERR=$(mysql -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASS" "$DB_NAME" \
+# The warning filter stays for older option handling; with the option file there is no warning.
+PLUGIN_READ_ERR=$(mysql --defaults-extra-file="$DB_CNF" "$DB_NAME" \
     -N -e "SELECT value FROM setting_i18n WHERE id = 1 AND culture = 'en';" 2>&1 >"$PL_TMP/cur" \
     | grep -v "Using a password on the command line" || true)
 CURRENT_PLUGINS=$(cat "$PL_TMP/cur" 2>/dev/null)
