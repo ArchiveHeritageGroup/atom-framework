@@ -28,7 +28,7 @@ class QubitPhysicalObjectCsvHoldingsReport
         'physicalObjectName',
         'physicalObjectLocation',
         'physicalObjectType',
-        // heratio#145 — AHG strongroom assignment, slotted between physical-
+        // heratio#145 - AHG strongroom assignment, slotted between physical-
         // object cols and holding cols so downstream consumers that index by
         // header name (rather than position) keep working.
         'physicalObjectStrongroom',
@@ -210,7 +210,7 @@ class QubitPhysicalObjectCsvHoldingsReport
             $physObject->getType(['cultureFallback' => true]),
         ];
 
-        // heratio#145 — Append AHG strongroom assignment columns. No-op on
+        // heratio#145 - Append AHG strongroom assignment columns. No-op on
         // vanilla AtoM (the ahg_physical_object_storage table is absent).
         $row = self::appendStrongroomColumns($row, (int) $physObject->id);
 
@@ -238,7 +238,7 @@ class QubitPhysicalObjectCsvHoldingsReport
     }
 
     /**
-     * heratio#145 — Append the AHG strongroom assignment columns to a row
+     * heratio#145 - Append the AHG strongroom assignment columns to a row
      * (name + size-used-with-unit). Fails soft when the AHG tables are absent
      * (e.g. on a vanilla AtoM install): both columns come back as empty
      * strings. Static so the call site doesn't need an instance.
@@ -263,7 +263,7 @@ class QubitPhysicalObjectCsvHoldingsReport
                 return $row;
             }
         } catch (Exception $e) {
-            // ahg tables absent / db error — fall through to empty values.
+            // ahg tables absent / db error - fall through to empty values.
         } catch (Throwable $e) {
         }
         $row[] = '';

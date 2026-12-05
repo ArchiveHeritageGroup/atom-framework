@@ -41,7 +41,7 @@ foreach ($utilFiles as $utilFile) {
     }
 }
 
-// Load the trait first — stubs depend on it
+// Load the trait first - stubs depend on it
 require_once $compatDir . '/QubitModelTrait.php';
 
 // Alias namespaced trait to global scope for stubs that use `use QubitModelTrait`
@@ -49,17 +49,17 @@ if (!trait_exists('QubitModelTrait', false) && trait_exists(\AtomFramework\Compa
     class_alias(\AtomFramework\Compatibility\QubitModelTrait::class, 'QubitModelTrait');
 }
 
-// Load Propel shim FIRST — QubitPdo and model stubs depend on it
+// Load Propel shim FIRST - QubitPdo and model stubs depend on it
 if (!class_exists('Propel', false)) {
     require_once $compatDir . '/Propel.php';
 }
 
-// Load QubitPdo — lightweight SQL wrapper used by CLI commands and plugins
+// Load QubitPdo - lightweight SQL wrapper used by CLI commands and plugins
 if (!class_exists('QubitPdo', false)) {
     require_once $compatDir . '/QubitPdo.php';
 }
 
-// Load all compatibility classes (order matters — dependencies first)
+// Load all compatibility classes (order matters - dependencies first)
 // Load Propel compatibility stubs (Criteria, BasePeer, QubitPager)
 require_once $compatDir . '/Criteria.php';
 require_once $compatDir . '/PropelColumnConstants.php';
@@ -95,7 +95,7 @@ $files = [
     'QubitContactInformation.php',
     'QubitStaticPage.php',
     'QubitRightsHolder.php',
-    // Phase 2 stubs — column constants + lightweight methods for standalone mode
+    // Phase 2 stubs - column constants + lightweight methods for standalone mode
     'QubitAuditObject.php',
     'QubitAuditLog.php',
     'QubitStatus.php',
@@ -111,7 +111,7 @@ $files = [
     'QubitSearch.php',
     'QubitCultureFallback.php',
     'QubitDescription.php',
-    // Phase 6B stubs — additional entity models for standalone mode
+    // Phase 6B stubs - additional entity models for standalone mode
     'QubitNote.php',
     'QubitProperty.php',
     'QubitRights.php',

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitFindingAidGenerator — Compatibility stub.
+ * QubitFindingAidGenerator - Compatibility stub.
  *
  * Provides generatePath() for finding aid file path resolution.
  * Used by ahgDisplayPlugin and ahgLibraryPlugin renameAction.

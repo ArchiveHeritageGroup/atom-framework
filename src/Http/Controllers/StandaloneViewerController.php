@@ -216,7 +216,7 @@ class StandaloneViewerController
             // notes table may not be accessible
         }
 
-        // Load events (for IO — dates, creators)
+        // Load events (for IO - dates, creators)
         $events = [];
         if ('QubitInformationObject' === $className) {
             try {
@@ -360,7 +360,7 @@ class StandaloneViewerController
         }
 
         if (!$homePage) {
-            // Fallback — render a simple welcome page
+            // Fallback - render a simple welcome page
             $siteTitle = ConfigService::get('siteTitle', ConfigService::get('app_siteTitle', 'AtoM'));
             $content = '<div id="content"><div class="container py-5">'
                 . '<h1>' . htmlspecialchars($siteTitle) . '</h1>'
@@ -482,7 +482,7 @@ class StandaloneViewerController
             foreach ($data['events'] as $event) {
                 $date = $event->date ?? ($event->start_date ?? '');
                 if ($event->end_date && $event->end_date !== ($event->start_date ?? '')) {
-                    $date .= ' – ' . $event->end_date;
+                    $date .= ' - ' . $event->end_date;
                 }
                 $name = $event->event_name ?? '';
                 $html .= '<div class="row mb-2">';

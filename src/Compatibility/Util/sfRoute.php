@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfRoute — Compatibility shim.
+ * sfRoute - Compatibility shim.
  *
  * Minimal stub for Symfony 1.x route objects.
  * In standalone mode, routing is handled by RouteLoader/RouteCollector.
@@ -41,7 +41,7 @@ if (!class_exists('sfRoute', false)) {
          */
         public function matches($url, $context = [])
         {
-            // Stub — in standalone mode, routing is handled externally
+            // Stub - in standalone mode, routing is handled externally
             return false;
         }
 

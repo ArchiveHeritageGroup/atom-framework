@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitNote — Compatibility shim.
+ * QubitNote - Compatibility shim.
  *
  * Read-only stub for note entities with i18n support.
  * Notes are attached to objects (information objects, actors, etc.).

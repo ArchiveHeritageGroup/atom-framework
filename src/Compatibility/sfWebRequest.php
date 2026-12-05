@@ -8,9 +8,9 @@
  * that declare `sfWebRequest $request` parameters.
  *
  * The real sfWebRequest lives in vendor/symfony/ and requires
- * sfEventDispatcher — which is not available in standalone mode.
+ * sfEventDispatcher - which is not available in standalone mode.
  */
 class sfWebRequest
 {
-    // Intentionally minimal — SfWebRequestAdapter overrides everything.
+    // Intentionally minimal - SfWebRequestAdapter overrides everything.
 }

@@ -662,7 +662,7 @@ if (!class_exists('sfValidatorI18nChoiceLanguage', false)) {
 
 // ── Qubit Validators ─────────────────────────────────────────────────
 
-// QubitValidatorCountable — validates countable values (arrays, Countable)
+// QubitValidatorCountable - validates countable values (arrays, Countable)
 if (!class_exists('QubitValidatorCountable', false)) {
     class QubitValidatorCountable extends sfValidatorBase
     {
@@ -701,7 +701,7 @@ if (!class_exists('QubitValidatorCountable', false)) {
     }
 }
 
-// QubitValidatorDates — validates date range (start ≤ end)
+// QubitValidatorDates - validates date range (start ≤ end)
 if (!class_exists('QubitValidatorDates', false)) {
     class QubitValidatorDates extends sfValidatorBase
     {
@@ -738,7 +738,7 @@ if (!class_exists('QubitValidatorDates', false)) {
     }
 }
 
-// QubitValidatorForbiddenValues — rejects specific values
+// QubitValidatorForbiddenValues - rejects specific values
 if (!class_exists('QubitValidatorForbiddenValues', false)) {
     class QubitValidatorForbiddenValues extends sfValidatorBase
     {
@@ -766,7 +766,7 @@ if (!class_exists('QubitValidatorForbiddenValues', false)) {
     }
 }
 
-// QubitValidatorMenuName — validates menu names
+// QubitValidatorMenuName - validates menu names
 if (!class_exists('QubitValidatorMenuName', false)) {
     class QubitValidatorMenuName extends sfValidatorBase
     {
@@ -790,7 +790,7 @@ if (!class_exists('QubitValidatorMenuName', false)) {
     }
 }
 
-// QubitValidatorMimeType — validates MIME types against allowed list
+// QubitValidatorMimeType - validates MIME types against allowed list
 if (!class_exists('QubitValidatorMimeType', false)) {
     class QubitValidatorMimeType extends sfValidatorBase
     {
@@ -818,7 +818,7 @@ if (!class_exists('QubitValidatorMimeType', false)) {
     }
 }
 
-// QubitValidatorPassword — validates password complexity
+// QubitValidatorPassword - validates password complexity
 if (!class_exists('QubitValidatorPassword', false)) {
     class QubitValidatorPassword extends sfValidatorBase
     {
@@ -870,7 +870,7 @@ if (!class_exists('QubitValidatorPassword', false)) {
     }
 }
 
-// QubitValidatorUrl — validates URLs using filter_var
+// QubitValidatorUrl - validates URLs using filter_var
 if (!class_exists('QubitValidatorUrl', false)) {
     class QubitValidatorUrl extends sfValidatorBase
     {

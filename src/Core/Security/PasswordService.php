@@ -3,7 +3,7 @@
 namespace AtomFramework\Core\Security;
 
 /**
- * PasswordService — single source of truth for password hashing + verification
+ * PasswordService - single source of truth for password hashing + verification
  * (security audit 2026-06-15, migration plan).
  *
  * Target scheme: Argon2id over the plaintext, with NO inner sha1 layer and NO
@@ -20,7 +20,7 @@ namespace AtomFramework\Core\Security;
  *   - salt non-empty   -> legacy      -> password_verify(sha1(salt.plaintext), hash)
  *
  * Callers verify with verify(), and on a SUCCESSFUL login should rehash when
- * needsUpgrade() is true (writes hash() back to the user row) — a transparent
+ * needsUpgrade() is true (writes hash() back to the user row) - a transparent
  * verify-on-login upgrade that needs no mass reset and no schema change.
  */
 class PasswordService

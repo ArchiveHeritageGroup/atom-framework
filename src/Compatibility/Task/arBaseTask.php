@@ -1,11 +1,11 @@
 <?php
 
 /**
- * AtoM arBaseTask — standalone shim.
+ * AtoM arBaseTask - standalone shim.
  *
  * Replaces lib/task/arBaseTask.class.php. The original boots
  * ProjectConfiguration + sfContext. This shim boots Laravel DB
- * and loads settings — everything plugin tasks actually need.
+ * and loads settings - everything plugin tasks actually need.
  */
 
 if (!class_exists('arBaseTask', false)) {

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitFunctionObject — Compatibility shim.
+ * QubitFunctionObject - Compatibility shim.
  *
  * Read-only stub for ISDF function objects with i18n support.
  */

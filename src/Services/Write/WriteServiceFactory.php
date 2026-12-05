@@ -6,7 +6,7 @@ namespace AtomFramework\Services\Write;
  * Factory for resolving WriteService interfaces to implementations.
  *
  * Phase 5: Always returns Standalone* implementations (Laravel Query Builder).
- * Propel write services have been removed — the web path is 100% Propel-free.
+ * Propel write services have been removed - the web path is 100% Propel-free.
  *
  * Usage:
  *   $settings = WriteServiceFactory::settings();

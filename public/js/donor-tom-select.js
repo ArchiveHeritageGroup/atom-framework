@@ -7,18 +7,18 @@
  *
  * Bridges three things the locked base AtoM modal.js does NOT understand:
  *
- *   1. submitModal — handled natively. modal.js's SELECT branch reads
+ *   1. submitModal - handled natively. modal.js's SELECT branch reads
  *      $input.val() (URL) and option:selected.text() (display name), which
  *      TomSelect maintains on the underlying <select>.
  *
- *   2. editRow pre-population — modal.js sets the field via
+ *   2. editRow pre-population - modal.js sets the field via
  *      `$input.val({uri, text})` for non-form-autocomplete selects, which is
  *      a no-op on a real <select>. We capture-phase intercept clicks on
  *      `.edit-row` to remember which <tr> was opened, then on
  *      `shown.bs.modal` we read `data-donor-uri` / `data-donor-name` from
  *      that row and set the TomSelect value.
  *
- *   3. Primary contact auto-fetch — modal.js's listener targets
+ *   3. Primary contact auto-fetch - modal.js's listener targets
  *      `input[name="relatedDonor[resource]"]` (an <input>, not a <select>),
  *      so it never fires for our widget. We listen on the underlying select
  *      ourselves and POST to /donor/<slug>/primaryContact, then mirror the
@@ -55,7 +55,7 @@
       // Render the results dropdown on <body> instead of inside the control.
       // The donor select lives in a Bootstrap `modal-dialog-scrollable`, whose
       // modal-body has overflow-y:auto and CLIPPED the absolute-positioned
-      // dropdown — only a sliver showed under the toolbar and the option text
+      // dropdown - only a sliver showed under the toolbar and the option text
       // was hidden.
       dropdownParent: 'body',
       placeholder: el.getAttribute('data-placeholder') || '',
@@ -142,7 +142,7 @@
         var name = pendingEditRow.getAttribute('data-donor-name');
         if (uri) {
           el.tomselect.addOption({ value: uri, text: name || uri });
-          el.tomselect.setValue(uri, true); // silent — don't trigger contact refetch
+          el.tomselect.setValue(uri, true); // silent - don't trigger contact refetch
         }
       }
     });

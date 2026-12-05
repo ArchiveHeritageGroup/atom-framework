@@ -1,5 +1,5 @@
 {{--
-  Flash message alerts — matches ahgThemeB5Plugin/_alerts.php mapping.
+  Flash message alerts - matches ahgThemeB5Plugin/_alerts.php mapping.
 --}}
 @php
   $sfUser = $sf_user ?? null;

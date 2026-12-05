@@ -1651,8 +1651,8 @@ class ExtensionCommand
 
         foreach ($jobs as $i => $job) {
             $this->line("  " . ($i + 1) . ". " . ($job['name'] ?? 'unnamed'));
-            $this->line("     Schedule:    " . ($job['schedule'] ?? '—'));
-            $this->line("     Command:     " . ($job['command'] ?? '—'));
+            $this->line("     Schedule:    " . ($job['schedule'] ?? '-'));
+            $this->line("     Command:     " . ($job['command'] ?? '-'));
             if (!empty($job['description'])) {
                 $this->line("     Description: " . $job['description']);
             }

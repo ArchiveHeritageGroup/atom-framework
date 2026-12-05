@@ -3,7 +3,7 @@
 namespace AtomFramework\Services;
 
 /**
- * XML Parser Service — safe XML parsing with XXE protection.
+ * XML Parser Service - safe XML parsing with XXE protection.
  *
  * All XML parsing in the framework SHOULD use this service to prevent
  * XML External Entity (XXE) injection attacks. The service disables

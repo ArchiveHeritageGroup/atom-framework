@@ -48,12 +48,12 @@ if (null !== $conceptScheme) {
 return $this->graph->allOfType('skos:Concept');
 ```
 
-A file with no `ConceptScheme` imports every concept and cannot fail. A file declaring a scheme with `skos:hasTopConcept` narrows pass one to those top concepts and their `skos:narrower` descendants — so **adding well-formed scheme metadata to a working file is enough to break the import**.
+A file with no `ConceptScheme` imports every concept and cannot fail. A file declaring a scheme with `skos:hasTopConcept` narrows pass one to those top concepts and their `skos:narrower` descendants - so **adding well-formed scheme metadata to a working file is enough to break the import**.
 
 Two distinct triggers:
 
-1. **Target not imported** — `$r->get('atom:id')` is null.
-2. **Subject not imported** — `$c->get('atom:id')` is null, because pass two iterates concepts pass one never saw. A `skos:related` on an unimported concept fatals even when its target imported cleanly.
+1. **Target not imported** - `$r->get('atom:id')` is null.
+2. **Subject not imported** - `$c->get('atom:id')` is null, because pass two iterates concepts pass one never saw. A `skos:related` on an unimported concept fatals even when its target imported cleanly.
 
 **Steps to reproduce**
 
@@ -94,7 +94,7 @@ ex:b a skos:Concept ;
 
 ### Expected Behavior
 
-The import completes, creating the concepts it can and skipping only the relation it cannot express — with a line in the job log naming the concepts involved, so the cataloguer can see what was dropped and why.
+The import completes, creating the concepts it can and skipping only the relation it cannot express - with a line in the job log naming the concepts involved, so the cataloguer can see what was dropped and why.
 
 A `skos:related` naming a concept outside the imported set is ordinary, valid SKOS. It should not be able to end the run.
 
@@ -129,7 +129,7 @@ foreach ($this->graph->allOfType('skos:Concept') as $c) {
 
 That keeps the terms and loses only the relation that could not be expressed.
 
-A fuller fix would make pass one's reachability match pass two's — import every `skos:Concept` in the graph, and use `hasTopConcept` for hierarchy placement rather than for membership — but the guard above is the minimal change and stops a valid SKOS file destroying an import run.
+A fuller fix would make pass one's reachability match pass two's - import every `skos:Concept` in the graph, and use `hasTopConcept` for hierarchy placement rather than for membership - but the guard above is the minimal change and stops a valid SKOS file destroying an import run.
 
 ### Context and Notes
 
@@ -139,7 +139,7 @@ Reported to us by a cataloguer importing a 10-concept SKOS file into the Places 
 
 We confirmed `sfSkosPlugin` is byte-identical between the `v2.10.1` and `v2.10.2` tags, so 2.10.2 does not change this.
 
-On what we verified rather than inferred, since it affects how much weight to give the above: we replayed both passes over the sample file using EasyRdf alone — the same graph calls the class makes, no database and no AtoM — and the disagreement is measured:
+On what we verified rather than inferred, since it affects how much weight to give the above: we replayed both passes over the sample file using EasyRdf alone - the same graph calls the class makes, no database and no AtoM - and the disagreement is measured:
 
 ```
 concepts in graph : 2

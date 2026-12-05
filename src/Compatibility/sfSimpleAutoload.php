@@ -90,7 +90,7 @@ class sfSimpleAutoload
             try {
                 require_once $this->classes[$class];
             } catch (\Exception $e) {
-                // Silently continue — non-fatal in standalone mode
+                // Silently continue - non-fatal in standalone mode
             }
 
             return true;
@@ -134,7 +134,7 @@ class sfSimpleAutoload
                     }
                 }
             } catch (\Exception $e) {
-                // Non-fatal — continue
+                // Non-fatal - continue
             }
         }
     }
@@ -156,7 +156,7 @@ class sfSimpleAutoload
         }
 
         // Extract class/interface names from the file.
-        // Skip files with a namespace declaration — those classes live in a
+        // Skip files with a namespace declaration - those classes live in a
         // PSR-4 namespace and should NOT be mapped as global class names.
         // This prevents conflicts like a namespaced SecurityClearanceService
         // in atom-framework being mistakenly mapped as the global class.
@@ -219,17 +219,17 @@ class sfSimpleAutoload
     /**
      * Loads configuration from the supplied files.
      *
-     * No-op in standalone mode — sfAutoloadConfigHandler is unavailable.
+     * No-op in standalone mode - sfAutoloadConfigHandler is unavailable.
      *
      * @param array $files An array of autoload.yml files
      */
     public function loadConfiguration(array $files)
     {
-        // No-op — sfAutoloadConfigHandler requires full Symfony
+        // No-op - sfAutoloadConfigHandler requires full Symfony
     }
 
     /**
-     * Saves the cache — no-op in standalone mode.
+     * Saves the cache - no-op in standalone mode.
      */
     public function saveCache()
     {
@@ -237,7 +237,7 @@ class sfSimpleAutoload
     }
 
     /**
-     * Loads the cache — no-op in standalone mode.
+     * Loads the cache - no-op in standalone mode.
      */
     public function loadCache()
     {
@@ -245,7 +245,7 @@ class sfSimpleAutoload
     }
 
     /**
-     * Removes the cache — no-op in standalone mode.
+     * Removes the cache - no-op in standalone mode.
      */
     public function removeCache()
     {

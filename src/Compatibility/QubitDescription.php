@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitDescription — Compatibility stub.
+ * QubitDescription - Compatibility stub.
  *
  * Provides addAssets() for adding JS/CSS to edit pages.
  * Used by ahgAccessionManagePlugin and ahgDAMPlugin edit actions.
@@ -18,7 +18,7 @@ if (!class_exists('QubitDescription', false)) {
          */
         public static function addAssets($response): void
         {
-            // No-op in standalone — assets handled by Blade layout
+            // No-op in standalone - assets handled by Blade layout
         }
     }
 }

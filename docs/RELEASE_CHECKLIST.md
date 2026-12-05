@@ -1,4 +1,4 @@
-# AtoM Heratio Framework — Release Checklist
+# AtoM Heratio Framework - Release Checklist
 
 **Version:** 2.8.2+
 **Author:** The Archive and Heritage Group (Pty) Ltd

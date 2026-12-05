@@ -81,7 +81,7 @@ if (!class_exists('QubitValidatorAccessionIdentifier', false)) {
             } catch (sfValidatorError $e) {
                 throw $e;
             } catch (\Throwable $e) {
-                // DB not available — pass through
+                // DB not available - pass through
             }
 
             return $value;
@@ -125,7 +125,7 @@ if (!class_exists('QubitValidatorActorDescriptionIdentifier', false)) {
             } catch (sfValidatorError $e) {
                 throw $e;
             } catch (\Throwable $e) {
-                // DB not available — pass through
+                // DB not available - pass through
             }
 
             return $value;
@@ -243,7 +243,7 @@ if (!class_exists('QubitWidgetFormInputMany', false)) {
                 $mergedAttrs['class'] = 'form-control';
             }
 
-            // Render as textarea — each line is a separate value
+            // Render as textarea - each line is a separate value
             $textValue = '';
             if (is_array($value)) {
                 $textValue = implode($this->getOption('separator') ?? "\n", $value);

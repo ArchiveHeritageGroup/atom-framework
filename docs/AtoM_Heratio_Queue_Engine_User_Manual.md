@@ -1,4 +1,4 @@
-# AtoM Heratio — Queue Engine User Manual
+# AtoM Heratio - Queue Engine User Manual
 
 **Product:** AtoM Heratio Framework v2.8.2
 **Component:** Durable Workflow Engine for Background Jobs
@@ -29,11 +29,11 @@ mysql -u root archive < atom-framework/database/migrations/2026_03_01_create_que
 ```
 
 This creates 5 tables:
-- `ahg_queue_job` — Central job queue
-- `ahg_queue_batch` — Batch job groups
-- `ahg_queue_failed` — Archived failed jobs
-- `ahg_queue_log` — Audit trail
-- `ahg_queue_rate_limit` — Per-group rate limiter
+- `ahg_queue_job` - Central job queue
+- `ahg_queue_batch` - Batch job groups
+- `ahg_queue_failed` - Archived failed jobs
+- `ahg_queue_log` - Audit trail
+- `ahg_queue_rate_limit` - Per-group rate limiter
 
 ### Plugin Prerequisite
 
@@ -95,7 +95,7 @@ php atom-framework/bin/atom queue:work --once
 
 ## 3. CLI Commands
 
-### queue:work — Worker Daemon
+### queue:work - Worker Daemon
 
 ```bash
 php atom-framework/bin/atom queue:work [OPTIONS]
@@ -110,7 +110,7 @@ php atom-framework/bin/atom queue:work [OPTIONS]
 | `--max-memory=N` | `256` | Exit at memory limit in MB |
 | `--timeout=N` | `300` | Per-job timeout in seconds |
 
-### queue:status — Statistics
+### queue:status - Statistics
 
 ```bash
 php atom-framework/bin/atom queue:status
@@ -119,14 +119,14 @@ php atom-framework/bin/atom queue:status --queue=ai
 
 Shows per-queue counts (pending, running, completed, failed) and active workers.
 
-### queue:retry — Retry Failed Jobs
+### queue:retry - Retry Failed Jobs
 
 ```bash
 php atom-framework/bin/atom queue:retry 42      # Retry specific failed job
 php atom-framework/bin/atom queue:retry --all   # Retry all failed jobs
 ```
 
-### queue:failed — List/Flush Failed Jobs
+### queue:failed - List/Flush Failed Jobs
 
 ```bash
 php atom-framework/bin/atom queue:failed            # List failed jobs
@@ -134,7 +134,7 @@ php atom-framework/bin/atom queue:failed --flush    # Delete all failed records
 php atom-framework/bin/atom queue:failed --limit=50 # Show more entries
 ```
 
-### queue:cleanup — Purge Old Data
+### queue:cleanup - Purge Old Data
 
 ```bash
 php atom-framework/bin/atom queue:cleanup           # Purge >30 days old

@@ -153,7 +153,7 @@ if (!class_exists('sfWidget', false)) {
         }
 
         /**
-         * Translate a string (passthrough — real translation handled elsewhere).
+         * Translate a string (passthrough - real translation handled elsewhere).
          */
         public function translate($text, $args = [])
         {

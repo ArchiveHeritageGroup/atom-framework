@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitStatus — Compatibility stub.
+ * QubitStatus - Compatibility stub.
  *
  * Column constants for the status table.
  * Used by ahgSearchPlugin for publication status filtering.

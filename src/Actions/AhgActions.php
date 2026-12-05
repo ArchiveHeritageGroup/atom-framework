@@ -17,7 +17,7 @@ use AtomFramework\Views\BladeRenderer;
  * Usage:
  *   class myActions extends AhgActions {
  *       public function executeIndex(sfWebRequest $request) {
- *           // Framework is already bootstrapped — no need for AhgDb::init()
+ *           // Framework is already bootstrapped - no need for AhgDb::init()
  *           $culture = $this->culture();
  *           $userId = $this->userId();
  *       }
@@ -103,7 +103,7 @@ class AhgActions extends \sfActions
     // ─── Auth Helpers ────────────────────────────────────────────────
 
     /**
-     * Require authentication — redirect to login if not authenticated.
+     * Require authentication - redirect to login if not authenticated.
      */
     protected function requireAuth(): void
     {
@@ -113,7 +113,7 @@ class AhgActions extends \sfActions
     }
 
     /**
-     * Require administrator — forward to secure module if not admin.
+     * Require administrator - forward to secure module if not admin.
      */
     protected function requireAdmin(): void
     {
@@ -171,7 +171,7 @@ class AhgActions extends \sfActions
     /**
      * Render a Blade template and return it as the response.
      *
-     * Bypasses Symfony's sfPHPView — the compiled Blade output becomes
+     * Bypasses Symfony's sfPHPView - the compiled Blade output becomes
      * the full response body. Use for standalone pages (admin panels,
      * dashboards, CRUD forms) that don't need Symfony's layout decorator.
      *

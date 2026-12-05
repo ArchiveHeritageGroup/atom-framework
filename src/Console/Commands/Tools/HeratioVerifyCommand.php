@@ -68,7 +68,7 @@ class HeratioVerifyCommand extends BaseCommand
         $siteTitle = \sfConfig::get('app_siteTitle', '');
         $this->check('Settings loaded from DB (siteTitle)', !empty($siteTitle), $siteTitle);
 
-        // 6. PropelBridge (must boot BEFORE app.yml — sfYaml depends on sfCoreAutoload)
+        // 6. PropelBridge (must boot BEFORE app.yml - sfYaml depends on sfCoreAutoload)
         $propelBooted = PropelBridge::isBooted();
         if (!$propelBooted) {
             try {
@@ -80,7 +80,7 @@ class HeratioVerifyCommand extends BaseCommand
         }
         $this->check('PropelBridge booted', $propelBooted);
 
-        // 7. app.yml (after PropelBridge — needs sfYaml from sfCoreAutoload)
+        // 7. app.yml (after PropelBridge - needs sfYaml from sfCoreAutoload)
         ConfigService::loadFromAppYaml($rootDir);
         $cspHeader = \sfConfig::get('app_csp_response_header', '');
         $this->check('app.yml loaded (CSP config)', !empty($cspHeader), $cspHeader ?: 'not set');
@@ -90,7 +90,7 @@ class HeratioVerifyCommand extends BaseCommand
         \sfConfig::set('csp_nonce', 'nonce=' . $nonce);
         $this->check('CSP nonce generation', !empty(\sfConfig::get('csp_nonce')));
 
-        // 9. Qubit model stubs — load via compatibility autoloader, then verify
+        // 9. Qubit model stubs - load via compatibility autoloader, then verify
         $compatAutoload = $rootDir . '/atom-framework/src/Compatibility/autoload.php';
         if (file_exists($compatAutoload)) {
             require_once $compatAutoload;
@@ -131,7 +131,7 @@ class HeratioVerifyCommand extends BaseCommand
         $shimActive = is_a('sfProjectConfiguration', SfProjectConfigurationShim::class, true);
         $this->check('sfProjectConfiguration shimmed', $shimActive || class_exists('sfProjectConfiguration', false));
 
-        // 12. Plugin configurations — initialize them (populates sf_enabled_modules, app_b5_theme)
+        // 12. Plugin configurations - initialize them (populates sf_enabled_modules, app_b5_theme)
         $enabledCount = 0;
         $configuredCount = 0;
         $initializedCount = 0;
@@ -166,7 +166,7 @@ class HeratioVerifyCommand extends BaseCommand
                                 $initializedCount++;
                             }
                         } catch (\Throwable $e) {
-                            // Non-fatal — continue
+                            // Non-fatal - continue
                         }
                     }
                 }
@@ -189,7 +189,7 @@ class HeratioVerifyCommand extends BaseCommand
         $b5 = \sfConfig::get('app_b5_theme', false);
         $this->check('app_b5_theme set', (bool) $b5, $b5 ? 'true' : 'false');
 
-        // 15. Template helpers — load blade_shims.php
+        // 15. Template helpers - load blade_shims.php
         $shimsFile = $rootDir . '/atom-framework/src/Views/blade_shims.php';
         if (file_exists($shimsFile)) {
             require_once $shimsFile;

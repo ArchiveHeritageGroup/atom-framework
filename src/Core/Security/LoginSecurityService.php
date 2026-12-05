@@ -5,7 +5,7 @@ namespace AtomFramework\Core\Security;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Login security service — brute force protection.
+ * Login security service - brute force protection.
  *
  * Tracks failed login attempts and enforces account lockout after
  * exceeding the threshold. Uses the `login_attempt` table to record

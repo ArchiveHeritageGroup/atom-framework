@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Symfony 1.x sfBaseTask — standalone shim.
+ * Symfony 1.x sfBaseTask - standalone shim.
  *
  * Boots Laravel DB instead of Symfony. Provides the full sfBaseTask API
  * surface used by all 98 AHG plugin tasks so they run without base AtoM.
@@ -268,7 +268,7 @@ if (!class_exists('sfBaseTask', false)) {
                         sfConfig::set('app_' . $row->name, $row->value);
                     }
                 } catch (\Throwable $e) {
-                    // DB not available yet — skip
+                    // DB not available yet - skip
                 }
             }
         }

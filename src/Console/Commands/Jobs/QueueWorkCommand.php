@@ -68,7 +68,7 @@ EOF;
                 return 1;
             }
         } catch (\Exception $e) {
-            // Settings table may not exist — proceed with defaults
+            // Settings table may not exist - proceed with defaults
         }
 
         // Load defaults from AHG Settings, allow CLI flags to override

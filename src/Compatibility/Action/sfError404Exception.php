@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfError404Exception — Compatibility shim.
+ * sfError404Exception - Compatibility shim.
  *
  * Thrown by forward404() and forward404Unless() in actions.
  */
@@ -50,7 +50,7 @@ if (!class_exists('sfError404Exception', false)) {
                     }
                 }
             } catch (\Exception $e) {
-                // Silently ignore — we're already in error handling
+                // Silently ignore - we're already in error handling
             }
 
             throw $this;

@@ -271,7 +271,7 @@ if (!class_exists('QubitPager', false)) {
         }
 
         /**
-         * Countable interface — returns total number of results.
+         * Countable interface - returns total number of results.
          *
          * @return int
          */
@@ -281,7 +281,7 @@ if (!class_exists('QubitPager', false)) {
         }
 
         /**
-         * IteratorAggregate interface — iterate over current page results.
+         * IteratorAggregate interface - iterate over current page results.
          *
          * @return \ArrayIterator
          */

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitBookoutObject — Compatibility stub.
+ * QubitBookoutObject - Compatibility stub.
  *
  * Column constants for bookout_object table (used by request-to-publish receipts).
  * Table may not exist on all instances.

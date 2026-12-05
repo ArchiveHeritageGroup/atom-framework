@@ -88,7 +88,7 @@ class RouteCollector
             try {
                 require_once $configFile;
             } catch (\Throwable $e) {
-                // Configuration class may depend on Symfony — skip silently
+                // Configuration class may depend on Symfony - skip silently
                 return;
             }
         }
@@ -118,7 +118,7 @@ class RouteCollector
         try {
             $fakeRouting = $this->createRoutingCapture();
 
-            // Ensure sfEvent is loaded — Configuration methods have sfEvent type hints.
+            // Ensure sfEvent is loaded - Configuration methods have sfEvent type hints.
             // The class may not be loaded yet (heratio.php doesn't use Symfony autoloader)
             // but it exists in Symfony's vendor directory.
             if (!class_exists('sfEvent', false)) {
@@ -151,7 +151,7 @@ class RouteCollector
             $instance = (new \ReflectionClass($className))->newInstanceWithoutConstructor();
             $instance->$routeMethod($fakeEvent);
         } catch (\Throwable $e) {
-            // Route loading from Configuration failed — not fatal
+            // Route loading from Configuration failed - not fatal
             error_log("[heratio] Programmatic route loading failed for {$pluginName}: " . $e->getMessage());
         }
     }
@@ -172,7 +172,7 @@ class RouteCollector
             return;
         }
 
-        // Parse YAML — use Symfony YAML component if available
+        // Parse YAML - use Symfony YAML component if available
         if (class_exists('\Symfony\Component\Yaml\Yaml')) {
             $routes = \Symfony\Component\Yaml\Yaml::parse($content);
         } elseif (class_exists('\sfYaml')) {
@@ -340,7 +340,7 @@ class RouteCollector
             ');
         }
 
-        // QubitRoute and QubitResourceRoute extend sfRoute — used by some manage plugins
+        // QubitRoute and QubitResourceRoute extend sfRoute - used by some manage plugins
         if (!class_exists('QubitRoute', false)) {
             eval('class QubitRoute extends sfRoute {}');
         }
@@ -348,12 +348,12 @@ class RouteCollector
             eval('class QubitResourceRoute extends QubitRoute {}');
         }
 
-        // sfRequestRoute — used by arRestApiPlugin
+        // sfRequestRoute - used by arRestApiPlugin
         if (!class_exists('sfRequestRoute', false)) {
             eval('class sfRequestRoute extends sfRoute {}');
         }
 
-        // QubitMetadataRoute — base metadata routing class (parent for AhgMetadataRoute)
+        // QubitMetadataRoute - base metadata routing class (parent for AhgMetadataRoute)
         if (!class_exists('QubitMetadataRoute', false)) {
             eval('class QubitMetadataRoute extends sfRoute {
                 public static $DEFAULT_MODULES = [];
@@ -362,12 +362,12 @@ class RouteCollector
             }');
         }
 
-        // AhgMetadataRoute — GLAM-aware metadata route (used by ahgMuseumPlugin, etc.)
+        // AhgMetadataRoute - GLAM-aware metadata route (used by ahgMuseumPlugin, etc.)
         if (!class_exists('AhgMetadataRoute', false)) {
             eval('class AhgMetadataRoute extends QubitMetadataRoute {}');
         }
 
-        // AddActionRoute — route guard for /add paths (used by ahgAccessionManagePlugin, etc.)
+        // AddActionRoute - route guard for /add paths (used by ahgAccessionManagePlugin, etc.)
         if (!class_exists('AddActionRoute', false)) {
             eval('class AddActionRoute extends sfRoute {}');
         }
@@ -389,7 +389,7 @@ class RouteCollector
 
             public function __construct(\Illuminate\Routing\Router $router)
             {
-                // Intentionally skip parent::__construct() — it requires sfEventDispatcher
+                // Intentionally skip parent::__construct() - it requires sfEventDispatcher
                 $this->lr = $router;
             }
 
@@ -432,7 +432,7 @@ class RouteCollector
                     // Register in reverse route registry
                     \AtomFramework\Http\RouteRegistry::register($name, $url);
                 } catch (\Throwable $e) {
-                    // Duplicate route name or other issue — skip
+                    // Duplicate route name or other issue - skip
                 }
             }
 
@@ -442,7 +442,7 @@ class RouteCollector
             }
 
             /**
-             * insertRouteBefore() — used by arRestApiPlugin to add API routes.
+             * insertRouteBefore() - used by arRestApiPlugin to add API routes.
              * In standalone mode, we just register the route normally.
              */
             public function insertRouteBefore(string $pivot, string $name, $route): void

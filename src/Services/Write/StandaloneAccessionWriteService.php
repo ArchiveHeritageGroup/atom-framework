@@ -10,7 +10,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  *
  * Clean implementation without Propel references or class_exists checks.
  * Unlike the Propel version, createRelatedInformationObject() is fully
- * implemented — it reads accession i18n data, creates an IO with copied
+ * implemented - it reads accession i18n data, creates an IO with copied
  * fields, creates the accession-IO relation, and generates a slug.
  */
 class StandaloneAccessionWriteService implements AccessionWriteServiceInterface
@@ -136,7 +136,7 @@ class StandaloneAccessionWriteService implements AccessionWriteServiceInterface
                     'status_id' => $pubStatusDraft,
                 ]);
             } catch (\Exception $e) {
-                // Non-fatal — status table may not have expected structure
+                // Non-fatal - status table may not have expected structure
             }
 
             $result = new \stdClass();

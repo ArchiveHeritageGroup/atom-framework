@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitRights — Compatibility shim.
+ * QubitRights - Compatibility shim.
  *
  * Read-only stub for rights entities with i18n support.
  * Supports PREMIS rights statements attached to objects.

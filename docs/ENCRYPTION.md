@@ -1,6 +1,6 @@
-# Encryption Architecture — atom-framework v2
+# Encryption Architecture - atom-framework v2
 
-> **Issue:** #145 — Encryption Layers for GLAM/DAM Data Protection
+> **Issue:** #145 - Encryption Layers for GLAM/DAM Data Protection
 > **Version:** V2 (libsodium, chunked streaming, HKDF subkeys)
 > **Compliance:** POPIA, GDPR, CCPA, NARSSA, PAIA
 
@@ -10,8 +10,8 @@
 
 AtoM Heratio provides two encryption layers to protect sensitive data at rest:
 
-- **Layer 1 — File Encryption**: Digital objects (masters + derivatives) encrypted on disk
-- **Layer 2 — Field Encryption**: Sensitive database columns encrypted transparently
+- **Layer 1 - File Encryption**: Digital objects (masters + derivatives) encrypted on disk
+- **Layer 2 - Field Encryption**: Sensitive database columns encrypted transparently
 
 ```
 ┌────────────────────────────────────────────────────────────────┐
@@ -31,7 +31,7 @@ AtoM Heratio provides two encryption layers to protect sensitive data at rest:
 
 ## Algorithms
 
-### V2 (Current — libsodium)
+### V2 (Current - libsodium)
 
 | Component | Algorithm | Library |
 |-----------|-----------|---------|
@@ -40,7 +40,7 @@ AtoM Heratio provides two encryption layers to protect sensitive data at rest:
 | Subkey derivation | HKDF-SHA256 | PHP hash_hkdf / manual |
 | Key storage | hex-encoded + key_id | filesystem |
 
-### V1 (Legacy — OpenSSL, backward-compatible)
+### V1 (Legacy - OpenSSL, backward-compatible)
 
 | Component | Algorithm | Library |
 |-----------|-----------|---------|
@@ -60,8 +60,8 @@ V2 is used automatically when `ext-sodium` is available. V1 decryption is always
 Offset  Size   Field
 ──────  ─────  ─────────────────────────────────────────
 0       10     Magic header: "AHG-ENC-V2"
-10      4      Key ID (uint32 LE) — rotation tracking
-14      4      Chunk size (uint32 LE) — default 65536
+10      4      Key ID (uint32 LE) - rotation tracking
+14      4      Chunk size (uint32 LE) - default 65536
 18      24     Secretstream header (sodium)
 42      var    Encrypted chunks...
                Each chunk = plaintext_size + 17 bytes (ABYTES)
@@ -95,7 +95,7 @@ Offset  Size   Field
 32      var    Ciphertext + 16-byte Poly1305 tag
 ```
 
-AAD (Additional Authenticated Data): `"AHG2" + key_id_bytes` — binds the version marker and key ID to the ciphertext, preventing downgrade attacks.
+AAD (Additional Authenticated Data): `"AHG2" + key_id_bytes` - binds the version marker and key ID to the ciphertext, preventing downgrade attacks.
 
 ### V1 Encrypted String (Legacy)
 
@@ -251,10 +251,10 @@ if (EncryptionService::isEncryptedFile($fullPath)) {
 
 ### Settings UI
 
-Admin > AHG Settings > Encryption — managed by `ahgSettingsPlugin`:
-- `sectionAction.class.php` — handler
-- `section.blade.php` / `sectionSuccess.php` — templates
-- `menuComponent.class.php` — menu entry
+Admin > AHG Settings > Encryption - managed by `ahgSettingsPlugin`:
+- `sectionAction.class.php` - handler
+- `section.blade.php` / `sectionSuccess.php` - templates
+- `menuComponent.class.php` - menu entry
 
 ---
 

@@ -41,7 +41,7 @@ EOF;
     {
         $this->addArgument('dip', 'The DIP directory');
         $this->addOption('undo-log-dir', null, 'Directory to write undo logs to');
-        $this->addOption('audit', null, 'Audit mode — verify objects were imported');
+        $this->addOption('audit', null, 'Audit mode - verify objects were imported');
     }
 
     protected function handle(): int

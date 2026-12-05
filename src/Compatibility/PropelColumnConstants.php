@@ -143,7 +143,7 @@ if (!class_exists('QubitNoteI18n', false)) {
     }
 }
 
-// Contact information column constants (no i18n — flat table)
+// Contact information column constants (no i18n - flat table)
 if (!class_exists('QubitContactInformationI18n', false)) {
     class QubitContactInformationI18n
     {
@@ -159,7 +159,7 @@ if (!class_exists('QubitContactInformationI18n', false)) {
 
 // Event column constants (main table)
 if (!class_exists('QubitEvent', false)) {
-    // QubitEvent stub should be loaded separately — only define if it isn't
+    // QubitEvent stub should be loaded separately - only define if it isn't
 } elseif (!defined('QubitEvent::OBJECT_ID')) {
     // Constants will be added to the QubitEvent stub file instead
 }

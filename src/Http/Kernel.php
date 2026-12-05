@@ -28,7 +28,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Router;
 
 /**
- * Heratio Application Kernel — standalone Laravel HTTP kernel.
+ * Heratio Application Kernel - standalone Laravel HTTP kernel.
  *
  * Boots a minimal Laravel stack (container + router + middleware pipeline)
  * that can handle requests independently of Symfony. Designed for
@@ -89,7 +89,7 @@ class Kernel
      *   2. Flag file {rootDir}/.heratio_enabled
      *
      * If neither is set, Heratio is disabled and handle() returns 404.
-     * This allows instant disable without code changes — just remove
+     * This allows instant disable without code changes - just remove
      * the flag file or set HERATIO_ENABLED=0.
      */
     public function isEnabled(): bool
@@ -106,7 +106,7 @@ class Kernel
      * Boot the application kernel.
      *
      * Initializes the container, database, config, router, and routes.
-     * Safe to call multiple times — subsequent calls are no-ops.
+     * Safe to call multiple times - subsequent calls are no-ops.
      */
     public function boot(): void
     {
@@ -146,10 +146,10 @@ class Kernel
         }
 
         // Load Symfony template helper shims (url_for, link_to, slot, etc.)
-        // Guarded with function_exists() — safe when Symfony is also loaded.
+        // Guarded with function_exists() - safe when Symfony is also loaded.
         require_once dirname(__DIR__) . '/Views/blade_shims.php';
 
-        // Phase 5: Web path is always standalone — Propel not booted.
+        // Phase 5: Web path is always standalone - Propel not booted.
         // CLI commands that need Propel call PropelBridge::boot() explicitly.
         $this->standaloneMode = true;
 
@@ -158,7 +158,7 @@ class Kernel
             class_alias(Compatibility\SfProjectConfigurationShim::class, 'sfProjectConfiguration');
         }
 
-        // Register ProjectConfiguration — in standalone mode, alias to shim.
+        // Register ProjectConfiguration - in standalone mode, alias to shim.
         // The real config/ProjectConfiguration.class.php loads sfCoreAutoload
         // which pulls in the entire Symfony autoloader chain, breaking standalone.
         if (!class_exists('ProjectConfiguration', false)) {
@@ -319,7 +319,7 @@ class Kernel
      */
     private function bootDatabase(): void
     {
-        // bootstrap.php already booted Capsule — skip
+        // bootstrap.php already booted Capsule - skip
         if (defined('ATOM_FRAMEWORK_LOADED')) {
             return;
         }
@@ -365,7 +365,7 @@ class Kernel
             ]);
         })->name('api.info');
 
-        // Shim status endpoint — reports standalone boot chain health
+        // Shim status endpoint - reports standalone boot chain health
         $this->router->get('/api/v3/shim-status', function () {
             $isShimmed = class_exists('sfConfig', false)
                 && is_a('sfConfig', SfConfigShim::class, true);
@@ -420,7 +420,7 @@ class Kernel
         $this->router->match(['GET', 'POST'], '/auth/logout', [Controllers\AuthController::class, 'logout'])->name('auth.logout');
         $this->router->get('/auth/me', [Controllers\AuthController::class, 'me'])->name('auth.me');
 
-        // Homepage — in standalone mode, render directly via Laravel DB.
+        // Homepage - in standalone mode, render directly via Laravel DB.
         // In dual-stack mode, dispatch to Symfony's staticpage/index action.
         if ($this->standaloneMode) {
             $this->router->match(['GET', 'POST'], '/', function () {
@@ -452,7 +452,7 @@ class Kernel
             $collector = new RouteCollector($this->router, $pluginsDir, $pdo);
             $collector->collectAll();
         } catch (\Exception $e) {
-            // Plugin route collection failed — not fatal for health check
+            // Plugin route collection failed - not fatal for health check
             error_log('[heratio] Route collection failed: ' . $e->getMessage());
         }
 
@@ -472,7 +472,7 @@ class Kernel
                     ->setDefaults(['_module' => $module, '_action' => $action]);
                 RouteRegistry::register($name, $url);
             } catch (\Throwable $e) {
-                // Route may already exist from plugin routing.yml — skip
+                // Route may already exist from plugin routing.yml - skip
             }
         }
     }
@@ -492,12 +492,12 @@ class Kernel
     {
         $compatDir = dirname(__DIR__) . '/Compatibility';
 
-        // Load Propel shim — provides Propel::getConnection() via Laravel Capsule
+        // Load Propel shim - provides Propel::getConnection() via Laravel Capsule
         if (!class_exists('Propel', false)) {
             require_once $compatDir . '/Propel.php';
         }
 
-        // Load QubitPdo shim — lightweight SQL wrapper used by CLI commands and plugins
+        // Load QubitPdo shim - lightweight SQL wrapper used by CLI commands and plugins
         if (!class_exists('QubitPdo', false)) {
             require_once $compatDir . '/QubitPdo.php';
         }
@@ -528,19 +528,19 @@ class Kernel
             class_alias(\Exception::class, 'sfForwardException');
         }
 
-        // Register sfWebRequest shim — plugins type-hint sfWebRequest in method
+        // Register sfWebRequest shim - plugins type-hint sfWebRequest in method
         // signatures. SfWebRequestAdapter conditionally extends this shim so that
         // instanceof/type checks pass in standalone mode.
         if (!class_exists('sfWebRequest', false)) {
             require_once $compatDir . '/sfWebRequest.php';
         }
 
-        // sfView constants — actions return sfView::SUCCESS, sfView::NONE, etc.
+        // sfView constants - actions return sfView::SUCCESS, sfView::NONE, etc.
         if (!class_exists('sfView', false)) {
             eval('class sfView { const NONE = "None"; const SUCCESS = "Success"; const ERROR = "Error"; const INPUT = "Input"; const HEADER_ONLY = "Header"; }');
         }
 
-        // sfComponent → sfAction → sfActions chain — required by base AtoM action classes
+        // sfComponent → sfAction → sfActions chain - required by base AtoM action classes
         // (staticpage/indexAction, default/browseAction, etc.) and AhgController dual-stack.
         // These stubs provide the minimal interface that ActionBridge expects.
         if (!class_exists('sfComponent', false)) {
@@ -604,7 +604,7 @@ class Kernel
             }');
         }
 
-        // sfComponents — base class for Symfony component actions (get_component() calls)
+        // sfComponents - base class for Symfony component actions (get_component() calls)
         if (!class_exists('sfComponents', false)) {
             eval('
             class sfComponents extends sfComponent {
@@ -616,7 +616,7 @@ class Kernel
             }');
         }
 
-        // sfBaseTask / sfTask — CLI task base classes (referenced by AhgTask and plugins)
+        // sfBaseTask / sfTask - CLI task base classes (referenced by AhgTask and plugins)
         if (!class_exists('sfTask', false)) {
             eval('
             class sfTask {
@@ -636,12 +636,12 @@ class Kernel
             eval('class sfBaseTask extends sfTask {}');
         }
 
-        // sfConfigurationException — used by AhgMetadataRoute
+        // sfConfigurationException - used by AhgMetadataRoute
         if (!class_exists('sfConfigurationException', false)) {
             class_alias(\RuntimeException::class, 'sfConfigurationException');
         }
 
-        // sfCultureInfo — used by theme _layout_start.php for dir="ltr/rtl" on <html>
+        // sfCultureInfo - used by theme _layout_start.php for dir="ltr/rtl" on <html>
         // and by repositoryManageActions for getLanguages() / getScripts()
         if (!class_exists('sfCultureInfo', false)) {
             eval('
@@ -688,7 +688,7 @@ class Kernel
             require_once $autoloadFile;
         }
 
-        // Load form system stubs (Phase 4 — replaces sfForm/sfWidget/sfValidator)
+        // Load form system stubs (Phase 4 - replaces sfForm/sfWidget/sfValidator)
         $formAutoload = $compatDir . '/Form/form_autoload.php';
         if (file_exists($formAutoload)) {
             require_once $formAutoload;
@@ -700,7 +700,7 @@ class Kernel
      *
      * Discovers plugins that have a `config/provider.php` file returning
      * a ServiceProvider FQCN. Calls register() on all providers first,
-     * then boot() and routes() on each — ensuring cross-provider
+     * then boot() and routes() on each - ensuring cross-provider
      * dependencies are satisfied before boot.
      *
      * Existing sfPluginConfiguration-based plugins are unaffected.
@@ -785,25 +785,25 @@ class Kernel
     {
         $bridge = ActionBridge::class;
 
-        // Homepage — explicit route (registered before catch-all)
+        // Homepage - explicit route (registered before catch-all)
         $this->router->match(['GET'], '/', $bridge . '@dispatch')
             ->setDefaults(['_module' => 'staticpage', '_action' => 'home', 'slug' => 'home'])
             ->name('atom.homepage');
 
-        // /{module}/{action}/{slug} — entity view within a module
+        // /{module}/{action}/{slug} - entity view within a module
         $this->router->match(['GET', 'POST'], '/{_module}/{_action}/{slug}', $bridge . '@dispatch')
             ->where('_module', '[a-zA-Z][a-zA-Z0-9]*')
             ->where('_action', '[a-zA-Z][a-zA-Z0-9]*')
             ->where('slug', '.+')
             ->name('atom.module.action.slug');
 
-        // /{module}/{action} — module action (e.g., /user/login, /informationobject/browse)
+        // /{module}/{action} - module action (e.g., /user/login, /informationobject/browse)
         $this->router->match(['GET', 'POST'], '/{_module}/{_action}', $bridge . '@dispatch')
             ->where('_module', '[a-zA-Z][a-zA-Z0-9]*')
             ->where('_action', '[a-zA-Z][a-zA-Z0-9]*')
             ->name('atom.module.action');
 
-        // /{slug} — entity view by slug (the default AtoM pattern)
+        // /{slug} - entity view by slug (the default AtoM pattern)
         // This is the lowest-priority route.
         $this->router->match(['GET', 'POST'], '/{slug}', $bridge . '@dispatch')
             ->where('slug', '.+')
@@ -959,11 +959,11 @@ class Kernel
      * In standalone mode, we replicate this by loading each enabled
      * plugin's Configuration class. The sfPluginConfiguration constructor
      * automatically calls setup(), configure(), initializeAutoload(),
-     * and initialize() — so just constructing the class is enough.
+     * and initialize() - so just constructing the class is enough.
      */
     private function initializePluginConfigurations(): void
     {
-        // Only run in standalone mode — if real sfProjectConfiguration
+        // Only run in standalone mode - if real sfProjectConfiguration
         // is loaded (not our shim), Symfony already initialized plugins.
         if (class_exists('sfProjectConfiguration', false)
             && !is_a('sfProjectConfiguration', Compatibility\SfProjectConfigurationShim::class, true)
@@ -1020,7 +1020,7 @@ class Kernel
                 // setup() → configure() → initializeAutoload() → initialize()
                 new $className($projectConfig, $pluginsDir . '/' . $pluginName);
             } catch (\Throwable $e) {
-                // Non-fatal — log and continue with remaining plugins
+                // Non-fatal - log and continue with remaining plugins
                 error_log('[heratio] Plugin config init failed for ' . $pluginName . ': ' . $e->getMessage());
             }
         }

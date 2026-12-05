@@ -5,7 +5,7 @@
  * generation from a model object.
  *
  * Base sfRequestRoute::matchesParameters() runs `isset($params['sf_method'])`.
- * During generate(null, $object) — e.g. building an accession's URL — $params is
+ * During generate(null, $object) - e.g. building an accession's URL - $params is
  * a Qubit model whose ArrayAccess isset() calls Qubit __isset(), which THROWS
  * "Unknown record property sf_method" for any non-column key. That 500s pages
  * like /accession/add whose forms generate URLs from an unsaved resource.

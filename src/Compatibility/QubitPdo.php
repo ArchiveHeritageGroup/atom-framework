@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitPdo — Standalone PDO wrapper (Symfony-free).
+ * QubitPdo - Standalone PDO wrapper (Symfony-free).
  *
  * Drop-in replacement for lib/QubitPdo.class.php that uses Laravel's
  * database connection instead of Propel::getConnection().
@@ -17,7 +17,7 @@
  *
  * Connection resolution order:
  *   1. Laravel Capsule (if booted)
- *   2. Propel (if available — legacy fallback)
+ *   2. Propel (if available - legacy fallback)
  *   3. Raw PDO from config/config.php
  *
  * Original: Vic Cherubini / David Juhasz (Artefactual Systems)

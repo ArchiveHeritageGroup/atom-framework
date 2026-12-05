@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitFindingAid — Compatibility stub.
+ * QubitFindingAid - Compatibility stub.
  *
  * Status constants for finding aid generation.
  * Used by ahgDisplayPlugin findingAidComponent.

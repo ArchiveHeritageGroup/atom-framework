@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfFilter — Compatibility shim.
+ * sfFilter - Compatibility shim.
  *
  * Abstract base class for Symfony 1.x request filters.
  */

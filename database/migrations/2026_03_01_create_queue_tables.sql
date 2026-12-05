@@ -3,7 +3,7 @@
 -- Issue #167: Durable Workflow Engine for Background Jobs
 -- =============================================================================
 
--- 1. ahg_queue_batch — Batch job groups
+-- 1. ahg_queue_batch - Batch job groups
 CREATE TABLE IF NOT EXISTS ahg_queue_batch (
     id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name        VARCHAR(255) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS ahg_queue_batch (
     INDEX idx_batch_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. ahg_queue_job — Central job queue
+-- 2. ahg_queue_job - Central job queue
 CREATE TABLE IF NOT EXISTS ahg_queue_job (
     id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     queue       VARCHAR(100) NOT NULL DEFAULT 'default',
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS ahg_queue_job (
     CONSTRAINT fk_job_batch FOREIGN KEY (batch_id) REFERENCES ahg_queue_batch(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. ahg_queue_failed — Archived failed jobs
+-- 3. ahg_queue_failed - Archived failed jobs
 CREATE TABLE IF NOT EXISTS ahg_queue_failed (
     id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     queue       VARCHAR(100) NOT NULL,
@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS ahg_queue_failed (
     INDEX idx_failed_at (failed_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. ahg_queue_log — Audit trail
+-- 4. ahg_queue_log - Audit trail
 CREATE TABLE IF NOT EXISTS ahg_queue_log (
     id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     job_id      BIGINT UNSIGNED NULL,
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS ahg_queue_log (
     INDEX idx_log_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. ahg_queue_rate_limit — Per-group rate limiter
+-- 5. ahg_queue_rate_limit - Per-group rate limiter
 CREATE TABLE IF NOT EXISTS ahg_queue_rate_limit (
     id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     group_name  VARCHAR(100) NOT NULL,

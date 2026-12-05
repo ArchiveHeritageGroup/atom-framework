@@ -3,9 +3,9 @@
 -- Date: 2026-03-08
 -- Purpose: Convert all ENUM columns to VARCHAR with COMMENT listing valid values
 -- Scope: All AHG plugin base tables in archive database (459 columns)
--- Rule: "Never use ENUM columns" — use VARCHAR(N) with COMMENT instead
+-- Rule: "Never use ENUM columns" - use VARCHAR(N) with COMMENT instead
 -- Note: Views (grap_heritage_asset, ric_queue_status, ric_recent_operations,
---        ric_sync_summary) are excluded — they inherit column types from base tables
+--        ric_sync_summary) are excluded - they inherit column types from base tables
 -- ============================================================================
 
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;

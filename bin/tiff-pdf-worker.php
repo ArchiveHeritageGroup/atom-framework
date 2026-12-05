@@ -25,7 +25,7 @@ while (true) {
     try {
         // Only process jobs the user has explicitly dispatched via "Create PDF":
         // tiffpdfmerge/executeProcess sets status='queued' AFTER files are uploaded.
-        // New jobs are inserted as 'pending' (draft — still assembling files) and
+        // New jobs are inserted as 'pending' (draft - still assembling files) and
         // must NOT be picked up yet, or the worker races the upload and fails every
         // job with "No files to process". (The old 'pending' poll predated the
         // queued-dispatch step, which now exists.)

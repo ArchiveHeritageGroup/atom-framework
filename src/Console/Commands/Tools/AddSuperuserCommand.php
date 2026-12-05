@@ -79,7 +79,7 @@ class AddSuperuserCommand extends BaseCommand
             ]);
 
             // Step 2: Insert into actor table (user extends actor).
-            // source_culture is NOT NULL with no default — must be set explicitly
+            // source_culture is NOT NULL with no default - must be set explicitly
             // or the insert fails under MySQL strict mode (STRICT_TRANS_TABLES).
             $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
             DB::table('actor')->insert([

@@ -18,7 +18,7 @@ if (!class_exists(__NAMESPACE__ . '\\SfWebRequestAdapterBase', false)) {
         class SfWebRequestAdapterBase extends \sfWebRequest
         {
             /**
-             * Override constructor — skip sfWebRequest initialization.
+             * Override constructor - skip sfWebRequest initialization.
              * sfWebRequest requires sfEventDispatcher which we don't have in Heratio mode.
              */
             public function __construct(Request $request)
@@ -31,7 +31,7 @@ if (!class_exists(__NAMESPACE__ . '\\SfWebRequestAdapterBase', false)) {
         {
             public function __construct(Request $request)
             {
-                // Standalone — no parent to call
+                // Standalone - no parent to call
             }
         }
     }

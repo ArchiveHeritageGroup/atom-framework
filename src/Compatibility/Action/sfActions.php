@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfActions — Compatibility shim.
+ * sfActions - Compatibility shim.
  *
  * Multi-action controller: dispatches to execute{ActionName}() methods.
  * This is the base class that AhgActions extends.

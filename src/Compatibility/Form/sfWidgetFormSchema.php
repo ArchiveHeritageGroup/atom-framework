@@ -113,7 +113,7 @@ if (!class_exists('sfWidgetFormSchema', false)) {
         public function setLabel($name, $value = null)
         {
             if (null === $value) {
-                // Called as setLabel('text') — set default label
+                // Called as setLabel('text') - set default label
                 return parent::setLabel($name);
             }
 

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitCultureFallback — Compatibility stub.
+ * QubitCultureFallback - Compatibility stub.
  *
  * Provides addFallbackCriteria() for i18n culture fallback in queries.
  * Used by ahgReportsPlugin reportTaxomomyAction.

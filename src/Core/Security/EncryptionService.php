@@ -7,8 +7,8 @@ namespace AtomFramework\Core\Security;
 /**
  * Core encryption service with dual V1/V2 algorithm support.
  *
- * V1 (legacy): AES-256-GCM via OpenSSL — whole-file, raw master key
- * V2 (current): XChaCha20-Poly1305 via libsodium — chunked streaming, HKDF-derived subkeys
+ * V1 (legacy): AES-256-GCM via OpenSSL - whole-file, raw master key
+ * V2 (current): XChaCha20-Poly1305 via libsodium - chunked streaming, HKDF-derived subkeys
  *
  * String encryption:
  *   V1: [IV(12)] + [TAG(16)] + [ciphertext]
@@ -42,7 +42,7 @@ class EncryptionService
     private const OUTPUT_CHUNK_SIZE = 8192;
 
     // =========================================================================
-    //  PUBLIC API — String Encryption
+    //  PUBLIC API - String Encryption
     // =========================================================================
 
     /**
@@ -86,13 +86,13 @@ class EncryptionService
     }
 
     // =========================================================================
-    //  PUBLIC API — File Encryption
+    //  PUBLIC API - File Encryption
     // =========================================================================
 
     /**
      * Encrypt a file.
      *
-     * V2 (sodium): Chunked streaming via secretstream — never loads full file into memory.
+     * V2 (sodium): Chunked streaming via secretstream - never loads full file into memory.
      * V1 (OpenSSL): Whole-file encryption as fallback.
      *
      * @param string      $inputPath  Source file (plaintext)
@@ -139,7 +139,7 @@ class EncryptionService
     /**
      * Streaming decryption via Generator.
      *
-     * V2: True streaming — reads and decrypts one chunk at a time, constant memory.
+     * V2: True streaming - reads and decrypts one chunk at a time, constant memory.
      * V1: Loads full file, decrypts, then yields in chunks (legacy behavior).
      *
      * @param string      $encryptedPath Path to encrypted file

@@ -1,5 +1,5 @@
 {{--
-  Head Assets — loads CSS/JS bundles from /dist/ directory.
+  Head Assets - loads CSS/JS bundles from /dist/ directory.
 
   Matches the same bundle-loading pattern as ahgThemeB5Plugin's
   _layout_start.php: dynamically discovers hashed bundle files.

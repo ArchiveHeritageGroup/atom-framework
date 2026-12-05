@@ -20,7 +20,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * The inner SHA1 layer is legacy; the outer Argon2i/Bcrypt layer was added
  * in AtoM 2.x. Both layers must be checked for backward compatibility.
  *
- * Includes brute force protection via LoginSecurityService — accounts are
+ * Includes brute force protection via LoginSecurityService - accounts are
  * locked after 5 failed attempts within 15 minutes.
  */
 class AuthService
@@ -41,7 +41,7 @@ class AuthService
         if (LoginSecurityService::isLockedOut($emailOrUsername, $ip)) {
             $remaining = LoginSecurityService::lockoutRemaining($emailOrUsername);
             error_log(sprintf(
-                'Login blocked (account locked): %s from %s — unlocks in %d seconds',
+                'Login blocked (account locked): %s from %s - unlocks in %d seconds',
                 $emailOrUsername,
                 $ip,
                 $remaining
@@ -67,18 +67,18 @@ class AuthService
 
         // Verify supporting BOTH schemes (new Argon2id-over-plaintext when salt
         // is empty; legacy Argon2i-over-sha1(salt.plaintext) otherwise).
-        // See PasswordService — password-hashing migration 2026-06-15.
+        // See PasswordService - password-hashing migration 2026-06-15.
         if (!PasswordService::verify($password, (string) $user->password_hash, $user->salt ?? '')) {
             LoginSecurityService::recordAttempt($emailOrUsername, $ip, false);
 
             return null;
         }
 
-        // Success — clear any previous failures
+        // Success - clear any previous failures
         LoginSecurityService::recordAttempt($emailOrUsername, $ip, true);
 
         // Transparent verify-on-login upgrade: rehash a legacy/old-cost credential
-        // to the current scheme. Best-effort — the user is already authenticated.
+        // to the current scheme. Best-effort - the user is already authenticated.
         if (PasswordService::needsUpgrade((string) $user->password_hash, $user->salt ?? '')) {
             try {
                 $new = PasswordService::hash($password);

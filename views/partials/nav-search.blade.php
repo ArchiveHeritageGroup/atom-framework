@@ -1,5 +1,5 @@
 {{--
-  Search box — global site search form.
+  Search box - global site search form.
   Matches the search component rendered by ahgThemeB5Plugin/modules/search/_box.php.
 --}}
 <form id="search-box" class="d-flex flex-grow-1 my-2" role="search" action="/display/browse">

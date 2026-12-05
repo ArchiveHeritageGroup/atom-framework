@@ -1,5 +1,5 @@
 -- ============================================================
--- AtoM Heratio — Reporting Views
+-- AtoM Heratio - Reporting Views
 -- Denormalized SQL views for BI tool consumption
 -- (Power BI, Tableau, Metabase, etc.)
 --

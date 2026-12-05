@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfDateFormat — Compatibility shim.
+ * sfDateFormat - Compatibility shim.
  *
  * Thin wrapper around PHP's IntlDateFormatter for locale-aware date formatting.
  */

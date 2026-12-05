@@ -5,7 +5,7 @@ namespace AtomFramework\Http\Compatibility;
 /**
  * Standalone sfOutputEscaper implementation for when Symfony is not loaded.
  *
- * Provides unescape() — the most commonly used method in AHG templates —
+ * Provides unescape() - the most commonly used method in AHG templates -
  * and a minimal sfOutputEscaperObjectDecorator that passes through to
  * the wrapped object.
  *
@@ -35,7 +35,7 @@ class EscaperShim
     }
 
     /**
-     * Unescape a value — returns the raw value.
+     * Unescape a value - returns the raw value.
      *
      * In Symfony mode, sfOutputEscaper::unescape() unwraps decorator objects.
      * In standalone mode, values are never escaped/wrapped, so we just pass through.
@@ -55,7 +55,7 @@ class EscaperShim
             return $value->getRawValue();
         }
 
-        // In standalone mode, values are never wrapped — pass through
+        // In standalone mode, values are never wrapped - pass through
         if (is_array($value)) {
             return array_map([self::class, 'unescape'], $value);
         }
@@ -64,7 +64,7 @@ class EscaperShim
     }
 
     /**
-     * Escape a value — identity function in standalone mode.
+     * Escape a value - identity function in standalone mode.
      */
     public static function escape($escapingMethod, $value)
     {
@@ -73,7 +73,7 @@ class EscaperShim
 }
 
 /**
- * Standalone sfOutputEscaperObjectDecorator — thin wrapper around an object.
+ * Standalone sfOutputEscaperObjectDecorator - thin wrapper around an object.
  *
  * In Symfony mode, this wraps Propel objects for XSS-safe template output.
  * In standalone mode, we don't wrap objects, but this class exists to

@@ -8,11 +8,11 @@ use AtomFramework\Services\HttpClientService;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * AI Gateway Client — canonical, fleet-compliant entry point for AI calls.
+ * AI Gateway Client - canonical, fleet-compliant entry point for AI calls.
  *
  * Every application AI call (embeddings, chat/RAG generation, model probes)
  * MUST route through the AHG AI gateway at https://ai.theahg.co.za/ai/v1/...
- * — never directly to a GPU node's inference port. The gateway enforces the
+ * - never directly to a GPU node's inference port. The gateway enforces the
  * API key + `gateway` scope + per-key quota, logs every call for metering, and
  * does DB-driven node selection / failover. See the host-wide gateway rule.
  *
@@ -23,7 +23,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  *   - generate   : POST /ai/v1/ollama/api/generate      {"model","prompt",...}
  *   - health     : GET  /ai/v1/health
  *
- * It uses HttpClientService, whose SSRF guard blocks private IPs — so a
+ * It uses HttpClientService, whose SSRF guard blocks private IPs - so a
  * misconfiguration pointing back at a node IP (192.168.x) fails closed rather
  * than silently bypassing the gateway.
  *
@@ -98,7 +98,7 @@ class AiGatewayClient
                     $config['api_key'] = $general;
                 }
             } catch (\Throwable $e) {
-                // ignore — leaves api_key empty, isConfigured() will be false.
+                // ignore - leaves api_key empty, isConfigured() will be false.
             }
         }
 
@@ -269,7 +269,7 @@ class AiGatewayClient
     }
 
     /**
-     * Vision generation via the gateway's Ollama passthrough — POST
+     * Vision generation via the gateway's Ollama passthrough - POST
      * /ai/v1/ollama/api/generate with base64 image(s). Native Ollama "generate"
      * shape; returns the same contract as chat().
      *
@@ -323,7 +323,7 @@ class AiGatewayClient
     }
 
     // =========================================================================
-    // Worker routes (translation) — gateway /ai/v1/* with the same X-API-Key
+    // Worker routes (translation) - gateway /ai/v1/* with the same X-API-Key
     // =========================================================================
 
     /**

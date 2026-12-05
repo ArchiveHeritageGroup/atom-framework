@@ -3,7 +3,7 @@
 namespace AtomFramework\Services;
 
 /**
- * HTTP Client Service — safe outbound HTTP with SSRF protection.
+ * HTTP Client Service - safe outbound HTTP with SSRF protection.
  *
  * All outbound HTTP requests from the framework SHOULD use this service
  * to benefit from private IP blocking, DNS rebinding protection,

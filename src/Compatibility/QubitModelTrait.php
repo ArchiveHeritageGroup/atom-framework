@@ -12,8 +12,8 @@ use Illuminate\Database\Capsule\Manager as DB;
  * EntityQueryService and Laravel Query Builder.
  *
  * Each using class must define:
- *   protected static string $tableName      — e.g. 'information_object'
- *   protected static string $i18nTableName  — e.g. 'information_object_i18n' (or '' for none)
+ *   protected static string $tableName      - e.g. 'information_object'
+ *   protected static string $i18nTableName  - e.g. 'information_object_i18n' (or '' for none)
  */
 trait QubitModelTrait
 {
@@ -193,7 +193,7 @@ trait QubitModelTrait
                         ->where('id', $instance->id)
                         ->value('parent_id');
                 } catch (\Throwable $e) {
-                    // Table may not have parent_id column — skip
+                    // Table may not have parent_id column - skip
                 }
             }
 
@@ -245,7 +245,7 @@ trait QubitModelTrait
                 }
             }
         } catch (\Throwable $e) {
-            // MPTT query failed — return empty collection
+            // MPTT query failed - return empty collection
         }
 
         // Return fluent wrapper
@@ -347,7 +347,7 @@ trait QubitModelTrait
         }
     }
 
-    // Properties that are Propel collection relationships — must return arrays, never null
+    // Properties that are Propel collection relationships - must return arrays, never null
     private static array $collectionProperties = [
         'digitalObjectsRelatedByobjectId',
     ];
@@ -358,12 +358,12 @@ trait QubitModelTrait
     ];
 
     /**
-     * Magic property access — resolves camelCase to snake_case columns,
+     * Magic property access - resolves camelCase to snake_case columns,
      * Propel relationships, and serialized property table values.
      */
     public function __get(string $name)
     {
-        // Collection relationship properties — query or return []
+        // Collection relationship properties - query or return []
         if (in_array($name, self::$collectionProperties, true) || str_contains($name, 'RelatedBy')) {
             return $this->resolveCollectionProperty($name);
         }
@@ -454,7 +454,7 @@ trait QubitModelTrait
     }
 
     /**
-     * Magic method caller — handles Propel-style getXxx() accessors
+     * Magic method caller - handles Propel-style getXxx() accessors
      * and i18n field getters with cultureFallback option.
      */
     public function __call(string $method, array $args)
@@ -483,7 +483,7 @@ trait QubitModelTrait
                 return $this->getChildren();
             }
 
-            // Collection methods — return empty arrays
+            // Collection methods - return empty arrays
             if (in_array($method, [
                 'getActorRelations', 'getOtherNames', 'getOccupations',
                 'getSubjectAccessPoints', 'getPlaceAccessPoints',
@@ -492,7 +492,7 @@ trait QubitModelTrait
                 return [];
             }
 
-            // i18n field getter with cultureFallback — look up from i18n table
+            // i18n field getter with cultureFallback - look up from i18n table
             if (!empty(static::$i18nTableName) && isset($this->id)) {
                 $options = $args[0] ?? [];
                 return $this->resolveI18nField($snakeCase, $options);
@@ -501,7 +501,7 @@ trait QubitModelTrait
             return null;
         }
 
-        // getMaintainingRepository() — specific to actors
+        // getMaintainingRepository() - specific to actors
         if ('getMaintainingRepository' === $method) {
             return null;
         }

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitFeedback — Compatibility stub.
+ * QubitFeedback - Compatibility stub.
  *
  * Provides getById() for feedback record retrieval.
  * Used by ahgFeedbackPlugin and ahgThemeB5Plugin.

@@ -3,7 +3,7 @@
 namespace AtomFramework\Bridges;
 
 /**
- * Propel Autoloader Bridge — boot Propel WITHOUT Symfony.
+ * Propel Autoloader Bridge - boot Propel WITHOUT Symfony.
  *
  * Initializes the Propel 1.4 ORM and registers autoloaders for Qubit model
  * classes so that code like QubitInformationObject::getById($id) works in
@@ -27,7 +27,7 @@ class PropelBridge
     /**
      * Boot Propel from the AtoM root directory.
      *
-     * Safe to call multiple times — subsequent calls are no-ops.
+     * Safe to call multiple times - subsequent calls are no-ops.
      */
     public static function boot(string $rootDir): void
     {
@@ -45,21 +45,21 @@ class PropelBridge
         $propelDir = $rootDir . '/vendor/symfony/lib/plugins/sfPropelPlugin/lib/vendor';
 
         // 1. Set include path so Propel's internal require() calls resolve.
-        //    DO NOT restore the old include path — Propel's Criteria, ColumnMap,
+        //    DO NOT restore the old include path - Propel's Criteria, ColumnMap,
         //    etc. use require() with relative paths that need this permanently.
         set_include_path($propelDir . PATH_SEPARATOR . get_include_path());
 
-        // 2. Shim sfException BEFORE anything else — sfCoreAutoload::register()
+        // 2. Shim sfException BEFORE anything else - sfCoreAutoload::register()
         //    uses it, and Qubit model classes catch it.
         if (!class_exists('sfException', false)) {
             class_alias(\Exception::class, 'sfException');
         }
 
-        // 3. Register sfCoreAutoload — provides ALL sf* classes (sfActions,
+        // 3. Register sfCoreAutoload - provides ALL sf* classes (sfActions,
         //    sfForm, sfComponent, sfView, etc.) without full Symfony boot.
         self::registerSfCoreAutoload($rootDir);
 
-        // 4. Register Zend autoloader — Qubit models implement Zend_Acl_*
+        // 4. Register Zend autoloader - Qubit models implement Zend_Acl_*
         //    interfaces from qbAclPlugin's vendored Zend library.
         self::registerZendAutoloader($rootDir);
 
@@ -183,7 +183,7 @@ class PropelBridge
      * Register PEAR-style autoloader for Zend_* classes.
      *
      * QubitObject implements Zend_Acl_Resource_Interface, QubitAclGroup
-     * implements Zend_Acl_Role_Interface — both from qbAclPlugin's vendor.
+     * implements Zend_Acl_Role_Interface - both from qbAclPlugin's vendor.
      */
     private static function registerZendAutoloader(string $rootDir): void
     {
@@ -220,7 +220,7 @@ class PropelBridge
         $modelDir = $rootDir . '/lib/model';
 
         spl_autoload_register(function (string $class) use ($modelDir) {
-            // Skip namespaced classes — those are handled by Composer
+            // Skip namespaced classes - those are handled by Composer
             if (str_contains($class, '\\')) {
                 return;
             }

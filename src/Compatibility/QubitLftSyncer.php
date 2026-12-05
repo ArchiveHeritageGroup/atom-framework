@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitLftSyncer — Compatibility shim.
+ * QubitLftSyncer - Compatibility shim.
  *
  * Syncs nested set left (lft) values between database and Elasticsearch.
  * Ensures MPTT ordering in ES matches the database.

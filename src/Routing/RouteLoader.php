@@ -5,7 +5,7 @@ namespace AtomFramework\Routing;
 /**
  * Fluent route definition for AHG plugins.
  *
- * Modernizes route registration — plugins define routes in PHP with a clean
+ * Modernizes route registration - plugins define routes in PHP with a clean
  * API, and RouteLoader handles Symfony sfRouting registration.
  *
  * Usage:
@@ -95,7 +95,7 @@ class RouteLoader
 
         foreach ($this->routes as $route) {
             // sf_method must live in the route REQUIREMENTS (not defaults) for
-            // sfRoute to actually filter by HTTP method — otherwise same-path
+            // sfRoute to actually filter by HTTP method - otherwise same-path
             // get()+post() routes collide and the first-prepended one wins for
             // every verb. any() routes leave methods empty → match any verb.
             $requirements = $route['requirements'];
@@ -114,7 +114,7 @@ class RouteLoader
             // set, which would silently make every any() route reject POST (e.g.
             // breaking form-save POSTs to RouteLoader-registered plugin routes).
             // SafeRequestRoute (not the base sfRequestRoute) so method routes can be
-            // safely probed during URL generation from a model object — the base
+            // safely probed during URL generation from a model object - the base
             // class's isset($params['sf_method']) throws on Qubit objects and 500s
             // pages like /accession/add that generate URLs from an unsaved resource.
             // ExplicitRoute/ExplicitRequestRoute rather than sfRoute/SafeRequestRoute:

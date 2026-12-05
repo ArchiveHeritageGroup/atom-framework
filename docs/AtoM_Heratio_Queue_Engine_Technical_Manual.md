@@ -1,4 +1,4 @@
-# AtoM Heratio — Queue Engine Technical Manual
+# AtoM Heratio - Queue Engine Technical Manual
 
 **Product:** AtoM Heratio Framework v2.8.2
 **Component:** Durable Workflow Engine for Background Jobs
@@ -28,17 +28,17 @@ The queue engine uses MySQL-backed queues rather than `illuminate/queue` because
 
 ```
 atom-framework (new files)
-  src/Contracts/QueueJobInterface.php     — Handler interface
-  src/Services/QueueJobContext.php        — Context for progress/logging
-  src/Services/QueueService.php           — Core service (~700 lines)
-  src/Services/QueueJobRegistry.php       — Static handler registry
-  src/Services/QueueCliTaskHandler.php    — CLI task bridge
-  src/Console/Commands/Jobs/Queue*.php    — 5 CLI commands
+  src/Contracts/QueueJobInterface.php     - Handler interface
+  src/Services/QueueJobContext.php        - Context for progress/logging
+  src/Services/QueueService.php           - Core service (~700 lines)
+  src/Services/QueueJobRegistry.php       - Static handler registry
+  src/Services/QueueCliTaskHandler.php    - CLI task bridge
+  src/Console/Commands/Jobs/Queue*.php    - 5 CLI commands
 
 ahgJobsManagePlugin (extended)
-  lib/Services/QueueJobsService.php       — Admin query service
-  modules/jobsManage/actions/actions.class.php  — Queue actions
-  modules/jobsManage/templates/queue*.php       — Queue templates
+  lib/Services/QueueJobsService.php       - Admin query service
+  modules/jobsManage/actions/actions.class.php  - Queue actions
+  modules/jobsManage/templates/queue*.php       - Queue templates
 
 Plugins (adopt incrementally)
   Plugin config → QueueJobRegistry::register()

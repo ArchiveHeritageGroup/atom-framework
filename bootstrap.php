@@ -151,11 +151,11 @@ if (!function_exists('term_exists')) {
 // Detect execution context:
 // - CLI mode: bin/atom sets ATOM_CLI_MODE
 // - Symfony web mode: sfActions loaded later by Symfony dispatcher
-// - Standalone web mode: heratio.php — no sfActions, not CLI
+// - Standalone web mode: heratio.php - no sfActions, not CLI
 $isCliMode = defined('ATOM_CLI_MODE');
 
 if (!$isCliMode && defined('HERATIO_STANDALONE')) {
-    // Standalone web (heratio.php) — load standalone template helpers.
+    // Standalone web (heratio.php) - load standalone template helpers.
     // Symfony's UrlHelper.php etc. do NOT use function_exists() guards,
     // so we must ONLY load these when running through heratio.php.
     require_once __DIR__ . '/src/Helpers/TemplateHelpers.php';
@@ -172,7 +172,7 @@ if (!$isCliMode && defined('HERATIO_STANDALONE')) {
     }
 }
 
-// Lazy class alias registration via autoloader — avoids eagerly loading
+// Lazy class alias registration via autoloader - avoids eagerly loading
 // sfActions/sfComponent at bootstrap time, which conflicts with Symfony's
 // cache compilation that redeclares sfComponent later.
 spl_autoload_register(function ($class) {

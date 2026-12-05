@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitClipboardSave — Compatibility shim.
+ * QubitClipboardSave - Compatibility shim.
  *
  * Read-only stub for clipboard save (named clipboard collections).
  */

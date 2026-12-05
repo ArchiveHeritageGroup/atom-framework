@@ -18,7 +18,7 @@
  * sfApplicationConfiguration)` before calling initializeAutoload()/initialize().
  * In standalone mode, sfApplicationConfiguration doesn't exist, so PHP's
  * `instanceof` returns false → `!false = true` → both methods always run.
- * This is correct behavior — we WANT plugin initialization in standalone mode.
+ * This is correct behavior - we WANT plugin initialization in standalone mode.
  */
 abstract class sfPluginConfiguration
 {
@@ -28,7 +28,7 @@ abstract class sfPluginConfiguration
     protected $rootDir = null;
 
     /**
-     * Constructor — matches real sfPluginConfiguration signature exactly.
+     * Constructor - matches real sfPluginConfiguration signature exactly.
      *
      * @param sfProjectConfiguration $configuration The project configuration
      * @param string|null            $rootDir       The plugin root directory
@@ -67,7 +67,7 @@ abstract class sfPluginConfiguration
     /**
      * Configures the plugin.
      *
-     * Called before autoloading — classes may not be available yet.
+     * Called before autoloading - classes may not be available yet.
      */
     public function configure()
     {
@@ -76,7 +76,7 @@ abstract class sfPluginConfiguration
     /**
      * Initializes the plugin.
      *
-     * Called after autoloading — all classes are available.
+     * Called after autoloading - all classes are available.
      */
     public function initialize()
     {
@@ -120,7 +120,7 @@ abstract class sfPluginConfiguration
             $this->configuration->getEventDispatcher()->disconnect('autoload.filter_config', [$this, 'filterAutoloadConfig']);
         }
 
-        // Always add the lib/ directory — this ensures class autoloading works
+        // Always add the lib/ directory - this ensures class autoloading works
         // even when loadConfiguration is a no-op in standalone mode
         $libDir = $this->rootDir . '/lib';
         if (is_dir($libDir)) {
@@ -166,7 +166,7 @@ abstract class sfPluginConfiguration
     /**
      * Connects the current plugin's tests to the "test:*" tasks.
      *
-     * No-op in standalone mode — test tasks are Symfony CLI only.
+     * No-op in standalone mode - test tasks are Symfony CLI only.
      */
     public function connectTests()
     {
@@ -176,7 +176,7 @@ abstract class sfPluginConfiguration
     /**
      * Listens for the "task.test.filter_test_files" event.
      *
-     * No-op in standalone mode — test tasks are Symfony CLI only.
+     * No-op in standalone mode - test tasks are Symfony CLI only.
      *
      * @param sfEvent $event
      * @param array   $files

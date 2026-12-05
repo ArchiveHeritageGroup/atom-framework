@@ -3,7 +3,7 @@
 namespace AtomFramework\Services;
 
 /**
- * Shell Command Service — safe shell execution utilities.
+ * Shell Command Service - safe shell execution utilities.
  *
  * Provides properly escaped shell command builders to prevent
  * command injection vulnerabilities. All external input passed

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitRequestToPublishI18n — Compatibility stub.
+ * QubitRequestToPublishI18n - Compatibility stub.
  */
 if (!class_exists('QubitRequestToPublishI18n', false)) {
     class QubitRequestToPublishI18n

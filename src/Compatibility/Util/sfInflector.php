@@ -1,10 +1,10 @@
 <?php
 
 /**
- * sfInflector — Compatibility shim.
+ * sfInflector - Compatibility shim.
  *
  * String transformation utility from vendor/symfony/lib/util/sfInflector.class.php.
- * Pure string functions — no external dependencies.
+ * Pure string functions - no external dependencies.
  */
 
 if (!class_exists('sfInflector', false)) {

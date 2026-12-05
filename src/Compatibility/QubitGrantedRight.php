@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitGrantedRight — Compatibility stub.
+ * QubitGrantedRight - Compatibility stub.
  *
  * Column constants + checkPremis() for PREMIS rights checking.
  * Used by ahgDisplayPlugin digitalobject metadataComponent.
@@ -19,7 +19,7 @@ if (!class_exists('QubitGrantedRight', false)) {
         /**
          * Check PREMIS rights for a resource.
          *
-         * Stub returns true (allow access) — actual enforcement via embargo plugin.
+         * Stub returns true (allow access) - actual enforcement via embargo plugin.
          *
          * @param int    $objectId  Object ID
          * @param string $action    Action (e.g. 'readMaster')

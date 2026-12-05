@@ -5,7 +5,7 @@ namespace AtomFramework\Services;
 use AtomFramework\Helpers\PathResolver;
 
 /**
- * Configuration service — wraps sfConfig for forward compatibility.
+ * Configuration service - wraps sfConfig for forward compatibility.
  *
  * Reads from sfConfig now; provides the seam for future replacement
  * when Symfony is eventually removed.
@@ -387,7 +387,7 @@ class ConfigService
                 ];
             }
         } catch (\PDOException $e) {
-            // Non-fatal — if SHOW TABLES fails, skip table check
+            // Non-fatal - if SHOW TABLES fails, skip table check
         }
 
         // 4. Uploads directory
@@ -419,7 +419,7 @@ class ConfigService
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heratio — {$title}</title>
+<title>Heratio - {$title}</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

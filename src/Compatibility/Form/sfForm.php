@@ -52,7 +52,7 @@ if (!class_exists('sfForm', false)) {
 
         protected function configure()
         {
-            // Override in subclasses — called by form classes to set up widgets/validators
+            // Override in subclasses - called by form classes to set up widgets/validators
         }
 
         // ── Widget Management ──────────────────────────────────────
@@ -347,7 +347,7 @@ if (!class_exists('sfForm', false)) {
 
         public function offsetSet(mixed $offset, mixed $value): void
         {
-            // Not supported — use setWidget()
+            // Not supported - use setWidget()
         }
 
         public function offsetUnset(mixed $offset): void

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Standalone Task Runner — replaces `php symfony` CLI entry point.
+ * Standalone Task Runner - replaces `php symfony` CLI entry point.
  *
  * Discovers all plugin task files, parses argv, instantiates the
  * matching task class, and calls run() with parsed arguments/options.
@@ -89,7 +89,7 @@ class TaskRunner
             }
         }
 
-        // 2. Load task stubs (no external deps — safe to load first)
+        // 2. Load task stubs (no external deps - safe to load first)
         require_once __DIR__ . '/task_autoload.php';
 
         // 3. Load main compatibility stubs (Qubit classes, sfConfig, etc.)
@@ -190,7 +190,7 @@ class TaskRunner
                 $this->tasks[$fullName] = $task;
             }
         } catch (\Throwable $e) {
-            // Task failed to instantiate — skip silently
+            // Task failed to instantiate - skip silently
         }
     }
 
@@ -298,7 +298,7 @@ class TaskRunner
      */
     private function showHelp(): int
     {
-        echo "Heratio CLI — Standalone task runner\n";
+        echo "Heratio CLI - Standalone task runner\n";
         echo "Usage: php bin/heratio-cli <namespace:task> [options] [arguments]\n\n";
 
         $this->bootCompatibility();

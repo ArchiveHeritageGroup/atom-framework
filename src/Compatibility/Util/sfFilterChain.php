@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfFilterChain — Compatibility shim.
+ * sfFilterChain - Compatibility shim.
  *
  * Minimal filter chain that executes registered filters in sequence.
  */

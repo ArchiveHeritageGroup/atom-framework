@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfComponents — Compatibility shim.
+ * sfComponents - Compatibility shim.
  *
  * Multi-component controller: dispatches to execute{ComponentName}() methods.
  * This is the base class that AhgComponents extends.

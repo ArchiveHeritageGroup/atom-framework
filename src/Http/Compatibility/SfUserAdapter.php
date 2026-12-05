@@ -67,7 +67,7 @@ class SfUserAdapter
     }
 
     /**
-     * Sign in a user — replicates myUser::signIn().
+     * Sign in a user - replicates myUser::signIn().
      *
      * Sets session state to match what Symfony's myUser would set.
      *
@@ -92,7 +92,7 @@ class SfUserAdapter
     }
 
     /**
-     * Sign out the current user — replicates myUser::signOut().
+     * Sign out the current user - replicates myUser::signOut().
      */
     public function signOut(): void
     {
@@ -379,7 +379,7 @@ class SfUserAdapter
      */
     public function hasGroup(int $groupId): bool
     {
-        // Administrator group (100) check — also use credentials
+        // Administrator group (100) check - also use credentials
         if (100 === $groupId && $this->isAdministrator()) {
             return true;
         }

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfCultureInfo — Compatibility shim.
+ * sfCultureInfo - Compatibility shim.
  *
  * Minimal stub for i18n culture data. Returns basic info for the current culture.
  */

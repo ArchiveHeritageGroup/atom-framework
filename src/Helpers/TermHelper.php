@@ -5,7 +5,7 @@ namespace AtomFramework\Helpers;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Lightweight term lookup helper — replaces QubitTerm::getById() for read-only access.
+ * Lightweight term lookup helper - replaces QubitTerm::getById() for read-only access.
  *
  * Uses Laravel Query Builder with per-request caching.
  * Does NOT replace Propel for write operations (save, setName, etc.).

@@ -193,7 +193,7 @@ class UserService
         }
 
         // Verify supporting BOTH schemes; transparent rehash on success.
-        // See PasswordService — password-hashing migration 2026-06-15.
+        // See PasswordService - password-hashing migration 2026-06-15.
         if (!PasswordService::verify($password, (string) $user->password_hash, $user->salt ?? '')) {
             return null;
         }

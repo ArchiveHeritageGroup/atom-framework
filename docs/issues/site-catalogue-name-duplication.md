@@ -1,6 +1,6 @@
 ## Problem
 
-Of 3,964 named sites in the archaeological site catalogue behind one of our instances, only **3,006 names are distinct**. **1,243 rows — 31% — share a name with another site.**
+Of 3,964 named sites in the archaeological site catalogue behind one of our instances, only **3,006 names are distinct**. **1,243 rows - 31% - share a name with another site.**
 
 The distribution of the worst offenders (names withheld - they are real site names):
 
@@ -16,7 +16,7 @@ This is worse than it looks in an interface, because it is invisible: in an auto
 
 ## How it was found
 
-Surfaced while investigating an unrelated report that the authority-record autocomplete showed "a drop-down full of question marks". That turned out not to be a bug — the widget opens before you type and shows page 1 of 2,623 records alphabetically, and the head of that order is punctuation, so the names really are `? Part 1` and `# 28 field camp`. Profiling the source catalogue to explain it turned up the duplication instead.
+Surfaced while investigating an unrelated report that the authority-record autocomplete showed "a drop-down full of question marks". That turned out not to be a bug - the widget opens before you type and shows page 1 of 2,623 records alphabetically, and the head of that order is punctuation, so the names really are `? Part 1` and `# 28 field camp`. Profiling the source catalogue to explain it turned up the duplication instead.
 
 ## Which key actually disambiguates
 
@@ -32,7 +32,7 @@ Tested against every combination present in the source file (4,708 rows):
 
 **Map No. + Site No. resolves all but 49 rows**, and 4,682 is the same figure the original import produced, which confirms it keyed on the same pair.
 
-⚠️ **Site No. alone is useless** — 3,023 rows share one. Anything that joins on it will silently attach one site's name to another. This is the same trap already recorded against the source's phase sheets, which key on Site No. alone.
+⚠️ **Site No. alone is useless** - 3,023 rows share one. Anything that joins on it will silently attach one site's name to another. This is the same trap already recorded against the source's phase sheets, which key on Site No. alone.
 
 ## The rest of the field, by class
 
@@ -48,14 +48,14 @@ Tested against every combination present in the source file (4,708 rows):
 
 **Parentheticals are not one thing.** `<Farm> Kraal A(2)` is a name; `T40 (height marker 1917), <country>` is a name plus a locational note; `(Site 43) <Name>` is a name with a cross-reference bolted on. Only the last two want moving, and telling them apart needs an archaeologist, not a regex.
 
-**Slashes are often alternate names.** `<NameA>/ <NameB>` is one site with two accepted names — which is what ISAAR's parallel form of name is for, not something to discard.
+**Slashes are often alternate names.** `<NameA>/ <NameB>` is one site with two accepted names - which is what ISAAR's parallel form of name is for, not something to discard.
 
 ## Proposed
 
 Safe in bulk:
 
 1. Disambiguate the 1,243 shared-name rows by appending Map No. + Site No., in the form the import already uses for unnamed sites. Leaves 49 for a person.
-2. Strip trailing `?` from the 67 uncertain names, putting the uncertainty in a note. Precedent: `bin/import-holding-periods` did exactly this and is the model to follow — additive, reversible, and it refused to expand abbreviations because renaming a term later is cheap and re-mapping records is not.
+2. Strip trailing `?` from the 67 uncertain names, putting the uncertainty in a note. Precedent: `bin/import-holding-periods` did exactly this and is the model to follow - additive, reversible, and it refused to expand abbreviations because renaming a term later is cheap and re-mapping records is not.
 3. Normalise whitespace (41 rows carry double spaces).
 
 Needs a cataloguer, not a script: the 19 `?` names, the 66 `#`-prefixed ones, and the parenthetical/slash cases above.

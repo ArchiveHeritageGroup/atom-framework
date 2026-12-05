@@ -1,4 +1,4 @@
-# AtoM Heratio Framework — Secrets Scanning Policy
+# AtoM Heratio Framework - Secrets Scanning Policy
 
 **Version:** 1.0.0
 **Author:** The Archive and Heritage Group (Pty) Ltd
@@ -90,7 +90,7 @@ The following are excluded from scanning:
 
 ### Immediate Actions
 
-1. **Rotate the secret** immediately — the exposed credential must be considered compromised
+1. **Rotate the secret** immediately - the exposed credential must be considered compromised
 2. **Remove from history** if caught before push:
    ```bash
    git reset --soft HEAD~1
@@ -98,14 +98,14 @@ The following are excluded from scanning:
    git add .
    git commit -m "Remove accidentally committed secret"
    ```
-3. **If already pushed**, contact the repository administrator — a force push or BFG history rewrite may be required
-4. **Audit access** — check logs for unauthorized use of the compromised credential
+3. **If already pushed**, contact the repository administrator - a force push or BFG history rewrite may be required
+4. **Audit access** - check logs for unauthorized use of the compromised credential
 
 ### Prevention
 
 - Use `pre-commit install` to activate the pre-commit hooks
 - Review diffs before committing: `git diff --staged`
-- Never use real credentials in test code — use environment variables or config files
+- Never use real credentials in test code - use environment variables or config files
 - Store development credentials in `config.php` / `app.yml` which are .gitignored
 
 ## Test Credentials

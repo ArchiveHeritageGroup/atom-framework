@@ -296,7 +296,7 @@ class QueueService
     }
 
     /**
-     * Start a batch — makes pending jobs available for workers.
+     * Start a batch - makes pending jobs available for workers.
      */
     public function startBatch(int $batchId): bool
     {
@@ -335,7 +335,7 @@ class QueueService
     }
 
     /**
-     * Pause a running batch — prevents new jobs from being picked up.
+     * Pause a running batch - prevents new jobs from being picked up.
      */
     public function pauseBatch(int $batchId): bool
     {
@@ -368,7 +368,7 @@ class QueueService
     }
 
     /**
-     * Cancel a batch — cancels all pending/reserved jobs.
+     * Cancel a batch - cancels all pending/reserved jobs.
      */
     public function cancelBatch(int $batchId): bool
     {
@@ -505,7 +505,7 @@ class QueueService
 
         $this->logEvent($jobId, $job->batch_id ?? null, 'completed', "Job completed in {$processingTimeMs}ms");
 
-        // Advance chain — make next job available
+        // Advance chain - make next job available
         if ($job && $job->chain_id) {
             $this->advanceChain($job->chain_id, $job->chain_order);
         }
@@ -557,7 +557,7 @@ class QueueService
                 'backoff_seconds' => $delay,
             ]);
         } else {
-            // Max retries exhausted — move to failed table
+            // Max retries exhausted - move to failed table
             DB::table('ahg_queue_job')
                 ->where('id', $jobId)
                 ->update([
@@ -1000,7 +1000,7 @@ class QueueService
             }
         }
 
-        // Original job gone — create a new one
+        // Original job gone - create a new one
         $newId = $this->dispatch(
             $failed->job_type,
             json_decode($failed->payload, true) ?: [],
@@ -1350,7 +1350,7 @@ class QueueService
 
             @mail($email, $subject, $body, "From: noreply@" . (gethostname() ?: 'localhost'));
         } catch (\Exception $e) {
-            // Silent — notification is best-effort
+            // Silent - notification is best-effort
         }
     }
 }

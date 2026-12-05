@@ -62,7 +62,7 @@ if (!function_exists('ahg_config')) {
     /**
      * Get an AtoM configuration value via ConfigService.
      *
-     * Bridge function for Blade templates — replaces direct sfConfig::get() calls.
+     * Bridge function for Blade templates - replaces direct sfConfig::get() calls.
      * ConfigService tries app_ prefixed key first, then raw key.
      *
      * @param string $key     Config key (without app_ prefix, e.g. 'ui_label_repository')

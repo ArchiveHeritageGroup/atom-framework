@@ -4,7 +4,7 @@
  * Form System Compatibility Autoloader.
  *
  * Loads sfForm, sfWidget, sfValidator stubs in the correct dependency order.
- * All classes are guarded with class_exists() — they never conflict with
+ * All classes are guarded with class_exists() - they never conflict with
  * real Symfony form classes when loaded via sfCoreAutoload.
  *
  * Load order:

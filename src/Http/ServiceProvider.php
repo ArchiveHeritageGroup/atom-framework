@@ -8,7 +8,7 @@ use Illuminate\Routing\Router;
 /**
  * Base class for plugin service providers.
  *
- * Optional — existing plugins continue using sfPluginConfiguration unchanged.
+ * Optional - existing plugins continue using sfPluginConfiguration unchanged.
  * New plugins can extend this class to register services, routes, and modules
  * using the modern Heratio container/router instead of Symfony events.
  *
@@ -50,7 +50,7 @@ abstract class ServiceProvider
     /**
      * Declare routes on the Laravel Router.
      *
-     * Called after boot() — all services are available.
+     * Called after boot() - all services are available.
      */
     public function routes(Router $router): void
     {

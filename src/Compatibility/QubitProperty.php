@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitProperty — Compatibility shim.
+ * QubitProperty - Compatibility shim.
  *
  * Read-only stub for property entities with i18n support.
  * Properties store flexible metadata (language, script, etc.) on objects.
@@ -92,7 +92,7 @@ if (!class_exists('QubitProperty', false)) {
          */
         public static function addUnique($objectId, $name, $value, $options = [])
         {
-            // Read-only in standalone mode — return existing or null
+            // Read-only in standalone mode - return existing or null
             return static::getOneByObjectIdAndName($objectId, $name, $options);
         }
 

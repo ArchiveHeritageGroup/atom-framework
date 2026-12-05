@@ -1,5 +1,5 @@
 {{--
-  Admin menu — AHG Plugins dropdown for administrators.
+  Admin menu - AHG Plugins dropdown for administrators.
   Mirrors the structure of ahgThemeB5Plugin/_ahgAdminMenu.php.
 --}}
 @php

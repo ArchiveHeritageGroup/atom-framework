@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitRequestToPublish — Compatibility stub.
+ * QubitRequestToPublish - Compatibility stub.
  *
  * Column constants + getById() for request-to-publish records.
  * Used by ahgRequestToPublishPlugin and ahgDisplayPlugin.

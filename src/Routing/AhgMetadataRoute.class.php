@@ -218,7 +218,7 @@ class AhgMetadataRoute extends QubitMetadataRoute
 
         // Reject ?sf_format=<x> when the resolved module has no indexSuccess.<x>.php
         // template. Otherwise Symfony's view layer 500s with "template does not
-        // exist" — typically triggered by bots crawling legacy double-encoded
+        // exist" - typically triggered by bots crawling legacy double-encoded
         // ?sf_format=xml URLs against modules (e.g. sfIsadPlugin) that ship no
         // XML template.
         if (!self::moduleSupportsRequestedFormat($parameters)) {

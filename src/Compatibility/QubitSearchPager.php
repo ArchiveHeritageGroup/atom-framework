@@ -1,10 +1,10 @@
 <?php
 
 /**
- * QubitSearchPager — Compatibility shim.
+ * QubitSearchPager - Compatibility shim.
  *
  * Wraps Elasticsearch results in a pager interface compatible with Symfony 1.x.
- * Does NOT depend on Propel — works directly with Elastica ResultSet.
+ * Does NOT depend on Propel - works directly with Elastica ResultSet.
  */
 
 if (!class_exists('QubitSearchPager', false)) {

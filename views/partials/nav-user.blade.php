@@ -1,5 +1,5 @@
 {{--
-  User menu — matches ahgThemeB5Plugin/modules/menu/templates/_userMenu.mod_standard.php
+  User menu - matches ahgThemeB5Plugin/modules/menu/templates/_userMenu.mod_standard.php
   When not logged in: button dropdown with login form
   When logged in: button dropdown with profile, tasks, logout
 --}}

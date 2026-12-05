@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfParameterHolder — Compatibility shim.
+ * sfParameterHolder - Compatibility shim.
  *
  * Faithful port of vendor/symfony/lib/util/sfParameterHolder.class.php.
  * Simple key/value store used by sfComponent, sfAction, and sfWebRequest.

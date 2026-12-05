@@ -5,7 +5,7 @@ namespace AtomExtensions\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Dropdown Service — column-aware validation and resolution.
+ * Dropdown Service - column-aware validation and resolution.
  *
  * Bridges the ahg_dropdown table with ahg_dropdown_column_map to provide:
  * - Column → taxonomy mapping (which dropdown controls which column)

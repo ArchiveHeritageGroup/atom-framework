@@ -213,7 +213,7 @@ class SearchService
         $raw = self::esQuery($index, $body);
 
         if (null === $raw) {
-            // ES unavailable — try database fallback
+            // ES unavailable - try database fallback
             $fallback = self::searchFallback($query, $entityType, $culture, $page, $limit);
             $fallback['page'] = $page;
             $fallback['limit'] = $limit;
@@ -903,7 +903,7 @@ class SearchService
 
         if (false === $response || $httpCode >= 400) {
             error_log(sprintf(
-                'SearchService: ES query failed — HTTP %d, index: %s',
+                'SearchService: ES query failed - HTTP %d, index: %s',
                 $httpCode,
                 $index
             ));

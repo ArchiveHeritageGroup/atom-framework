@@ -1,5 +1,5 @@
 {{--
-  Browse dropdown menu — reads from menu table (browse children).
+  Browse dropdown menu - reads from menu table (browse children).
   Matches ahgThemeB5Plugin/modules/menu/templates/_browseMenu.php structure.
 --}}
 @php

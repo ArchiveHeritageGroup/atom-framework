@@ -414,7 +414,7 @@ class DerivativeWatermarkService
             return null;
         }
 
-        // Generate unique filename (unpredictable — avoid symlink/collision races)
+        // Generate unique filename (unpredictable - avoid symlink/collision races)
         $ext = ($mimeType === 'image/gif') ? 'gif' : 'png';
         $filename = 'watermark_' . bin2hex(random_bytes(16)) . '.' . $ext;
         $customPath = self::getCustomWatermarkPath();

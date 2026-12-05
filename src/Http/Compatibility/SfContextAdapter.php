@@ -191,7 +191,7 @@ class SfContextAdapter
     }
 
     /**
-     * Stub logger — logs to error_log in standalone mode.
+     * Stub logger - logs to error_log in standalone mode.
      */
     public function getLogger(): SfLoggerAdapter
     {
@@ -453,7 +453,7 @@ class SfEventDispatcherAdapter
 {
     public function notify($event): void
     {
-        // No-op — events are not dispatched in standalone mode
+        // No-op - events are not dispatched in standalone mode
     }
 
     public function filter($event, $value)
@@ -532,7 +532,7 @@ class SfControllerAdapter
             $url = $this->genUrl($url);
         }
 
-        // Intercept bare user/login — resolve based on mode
+        // Intercept bare user/login - resolve based on mode
         if (is_string($url) && 'user/login' === $url) {
             $url = defined('HERATIO_STANDALONE') ? '/auth/login' : '/index.php/user/login';
         }
@@ -695,7 +695,7 @@ class SfActionStackAdapter
  * Minimal config cache adapter for standalone mode.
  *
  * sfAction::initialize() calls $context->getConfigCache()->checkConfig()
- * to load security.yml. In standalone mode, we skip this — AuthMiddleware
+ * to load security.yml. In standalone mode, we skip this - AuthMiddleware
  * handles authentication/authorization instead.
  */
 class SfConfigCacheAdapter

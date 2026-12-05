@@ -90,7 +90,7 @@ class AccessFilterService
 
         $userContext = $this->getUserContext($userId);
 
-        // 1. Check Security Classification (Simple Security Property — no read-up)
+        // 1. Check Security Classification (Simple Security Property - no read-up)
         $classificationCheck = $this->checkSecurityClassification($objectId, $userContext);
         if (!$classificationCheck['granted']) {
             $result['granted'] = false;
@@ -101,7 +101,7 @@ class AccessFilterService
         }
         $result['classification'] = $classificationCheck['classification'];
 
-        // 1b. Bell-LaPadula Star Property — no write-down
+        // 1b. Bell-LaPadula Star Property - no write-down
         // A user with high clearance cannot write to objects at a lower classification
         // level. This prevents accidental leakage of classified information into
         // lower-classification records.
@@ -227,7 +227,7 @@ class AccessFilterService
     }
 
     /**
-     * Bell-LaPadula Star Property — prevent writing to lower classification levels.
+     * Bell-LaPadula Star Property - prevent writing to lower classification levels.
      *
      * A user with TOP SECRET clearance cannot write to a CONFIDENTIAL or PUBLIC
      * object, because they might inadvertently embed classified information into
@@ -245,7 +245,7 @@ class AccessFilterService
             ->select('sc.id', 'sc.code', 'sc.level', 'sc.name')
             ->first();
 
-        // No classification on the object — write is allowed
+        // No classification on the object - write is allowed
         if (!$classification) {
             return ['granted' => true, 'classification' => null];
         }

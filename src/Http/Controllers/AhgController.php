@@ -338,10 +338,10 @@ class AhgController extends AhgControllerBase
     // ─── Lifecycle Hooks ────────────────────────────────────────────
 
     /**
-     * Boot hook — runs before execute{Action}().
+     * Boot hook - runs before execute{Action}().
      *
      * Override this instead of preExecute(). No need to call parent.
-     * loadHelpers() calls are unnecessary — Blade handles i18n and URLs.
+     * loadHelpers() calls are unnecessary - Blade handles i18n and URLs.
      */
     public function boot(): void
     {
@@ -535,7 +535,7 @@ class AhgController extends AhgControllerBase
     // ─── Auth Helpers ───────────────────────────────────────────────
 
     /**
-     * Require authentication — redirect to login if not authenticated.
+     * Require authentication - redirect to login if not authenticated.
      */
     protected function requireAuth(): void
     {
@@ -545,7 +545,7 @@ class AhgController extends AhgControllerBase
     }
 
     /**
-     * Require administrator — forward to secure module if not admin.
+     * Require administrator - forward to secure module if not admin.
      */
     protected function requireAdmin(): void
     {
@@ -591,7 +591,7 @@ class AhgController extends AhgControllerBase
     }
 
     /**
-     * Render raw text content — works in both Symfony and standalone mode.
+     * Render raw text content - works in both Symfony and standalone mode.
      *
      * In Symfony mode: delegates to sfActions::renderText() which returns sfView::NONE.
      * In standalone mode: sets explicit Response object.
@@ -771,7 +771,7 @@ class AhgController extends AhgControllerBase
             }
         }
 
-        // No blade template found — check for PHP template (legacy)
+        // No blade template found - check for PHP template (legacy)
         foreach ($dirs as $dir) {
             $phpFile = $templateName . '.php';
             if (file_exists($dir . '/' . $phpFile)) {

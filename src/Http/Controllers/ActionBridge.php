@@ -18,9 +18,9 @@ use Illuminate\Http\Response;
  * Returns the rendered output as a Laravel Response.
  *
  * Supports three dispatch modes:
- *   1. AhgController — new standalone controllers (WP2)
- *   2. AhgActions — modern framework actions (Blade rendering)
- *   3. sfActions — base AtoM action classes (full compatibility bridge)
+ *   1. AhgController - new standalone controllers (WP2)
+ *   2. AhgActions - modern framework actions (Blade rendering)
+ *   3. sfActions - base AtoM action classes (full compatibility bridge)
  */
 class ActionBridge
 {
@@ -132,7 +132,7 @@ class ActionBridge
             $potentialAction = $slug;
             $altFile = $this->findActionFile($originalModule, $potentialAction);
             if ($altFile || isset(self::ACTION_ALIASES[$originalModule][$potentialAction])) {
-                // Slug is really an action name — re-route to the base module
+                // Slug is really an action name - re-route to the base module
                 $module = $originalModule;
                 $action = $potentialAction;
                 $slug = null;
@@ -145,7 +145,7 @@ class ActionBridge
         if (defined('HERATIO_STANDALONE') && isset(self::ACTION_ALIASES[$module][$action])) {
             [$aliasModule, $aliasAction] = self::ACTION_ALIASES[$module][$action];
 
-            // Special _auth marker — delegate to AuthController
+            // Special _auth marker - delegate to AuthController
             if ('_auth' === $aliasModule) {
                 $authController = new AuthController();
                 $illuminateRequest = $request instanceof Request
@@ -160,7 +160,7 @@ class ActionBridge
                 }
             }
 
-            // Special _error marker — render error pages
+            // Special _error marker - render error pages
             if ('_error' === $aliasModule) {
                 if ('unauthorized' === $aliasAction) {
                     $content = '<div id="content"><div class="container py-5 text-center">'
@@ -182,12 +182,12 @@ class ActionBridge
                 }
             }
 
-            // Special _redirect marker — HTTP redirect
+            // Special _redirect marker - HTTP redirect
             if ('_redirect' === $aliasModule) {
                 return new RedirectResponse($aliasAction, 302);
             }
 
-            // Special _viewer marker — universal entity viewer (standalone mode)
+            // Special _viewer marker - universal entity viewer (standalone mode)
             if ('_viewer' === $aliasModule) {
                 $viewer = new StandaloneViewerController();
                 if ('home' === $aliasAction) {
@@ -197,7 +197,7 @@ class ActionBridge
                 return $viewer->show($request, $module);
             }
 
-            // Regular alias — find the AHG manage plugin action file
+            // Regular alias - find the AHG manage plugin action file
             $aliasFile = $this->findActionFile($aliasModule, $aliasAction);
             if (null !== $aliasFile) {
                 $module = $aliasModule;
@@ -221,7 +221,7 @@ class ActionBridge
                 return $aliasResult;
             }
 
-            // Regular alias — find the AHG manage plugin action file
+            // Regular alias - find the AHG manage plugin action file
             [$aliasModule, $aliasAction] = self::ACTION_ALIASES[$module][$action];
             $aliasFile = $this->findActionFile($aliasModule, $aliasAction);
             if (null !== $aliasFile) {
@@ -235,7 +235,7 @@ class ActionBridge
         // may actually be a slug (e.g., /user/wpre-aeax-rmag where the slug
         // sits in the _action position). Try slug resolution with the _action
         // value as the slug. Only for /{module}/{action} routes without an
-        // explicit slug parameter — and only when the action looks like a slug
+        // explicit slug parameter - and only when the action looks like a slug
         // (contains hyphens or is >12 chars, not a common action keyword).
         if (null === $actionFile && !$slug && $action
             && !in_array($action, ['index', 'browse', 'list', 'edit', 'delete', 'create', 'show', 'view', 'add', 'update', 'autocomplete', 'search', 'home', 'login', 'logout', 'register', 'export', 'import'], true)
@@ -481,12 +481,12 @@ class ActionBridge
         // and plugins that other action classes extend.
         $this->registerActionAutoloader();
 
-        // Require the action file — may fail in standalone mode when parent classes
+        // Require the action file - may fail in standalone mode when parent classes
         // depend on Symfony/Propel libraries that aren't available.
         try {
             require_once $actionFile;
         } catch (\Throwable $e) {
-            // Class hierarchy can't be loaded — show graceful error page
+            // Class hierarchy can't be loaded - show graceful error page
             return $this->renderStandaloneErrorPage(
                 $module, $action, $request,
                 'This page requires components that are not available in standalone mode: ' . $e->getMessage()
@@ -519,7 +519,7 @@ class ActionBridge
         $sfRequest->setParameter('module', $module);
         $sfRequest->setParameter('action', $action);
 
-        // Ensure sf_route attribute exists — actions may access
+        // Ensure sf_route attribute exists - actions may access
         // $request->getAttribute('sf_route')->resource.
         if (!$sfRequest->getAttribute('sf_route')) {
             $sfRequest->setAttribute('sf_route', new class () {
@@ -556,7 +556,7 @@ class ActionBridge
                 return $this->executeAhgAction($className, $module, $action, $sfRequest);
             }
 
-            // For sfActions subclasses — full compatibility bridge
+            // For sfActions subclasses - full compatibility bridge
             return $this->executeSfAction($className, $module, $action, $sfRequest);
         } catch (\Throwable $e) {
             $status = 500;
@@ -687,7 +687,7 @@ class ActionBridge
         $controller = $context->getController();
         $controller->reset();
 
-        // Create the sfActions instance — sfComponent constructor calls
+        // Create the sfActions instance - sfComponent constructor calls
         // initialize($context, $moduleName, $actionName) which stores
         // the context, request, response, and event dispatcher.
         $instance = new $className($context, $module, $action);
@@ -724,13 +724,13 @@ class ActionBridge
             }
         }
 
-        // Execute the action — may throw sfStopException on redirect/forward
+        // Execute the action - may throw sfStopException on redirect/forward
         $viewName = null;
         $executionError = null;
         try {
             $viewName = $instance->$method($sfRequest);
         } catch (\sfStopException $e) {
-            // Normal flow — redirect or forward was called
+            // Normal flow - redirect or forward was called
         } catch (\sfForwardException $e) {
             // Forward to another action
             $controller->forward($e->getModule(), $e->getAction());
@@ -742,7 +742,7 @@ class ActionBridge
                 throw $e;
             }
         } catch (\Error $e) {
-            // Class not found (Elasticsearch, Propel, etc.) — render template
+            // Class not found (Elasticsearch, Propel, etc.) - render template
             // with whatever variables were set before the error occurred.
             // This allows partial page rendering in standalone mode where
             // some libraries (Elastica, Propel) are unavailable.
@@ -777,7 +777,7 @@ class ActionBridge
             return new Response("Forward target not found: {$fwdModule}/{$fwdAction}", 404);
         }
 
-        // If renderText() was used, viewName is 'None' — return response content
+        // If renderText() was used, viewName is 'None' - return response content
         if ('None' === $viewName || (defined('sfView::NONE') && \sfView::NONE === $viewName)) {
             $content = $context->getResponse()->getContent();
 
@@ -798,7 +798,7 @@ class ActionBridge
         // Find and render the template
         $templateFile = $this->findTemplate($module, $action, $viewName);
         if (null === $templateFile) {
-            // No template found — return response content if any
+            // No template found - return response content if any
             $content = $context->getResponse()->getContent();
             if ($content) {
                 return new Response($content, 200, ['Content-Type' => 'text/html']);
@@ -907,7 +907,7 @@ class ActionBridge
     private function renderPhpTemplate(string $templateFile, array $vars): string
     {
         // Load Symfony template helper shims (slot, url_for, link_to, etc.)
-        // Guarded with function_exists() — safe when Symfony is also loaded.
+        // Guarded with function_exists() - safe when Symfony is also loaded.
         require_once dirname(__DIR__, 2) . '/Views/blade_shims.php';
 
         // Make standard Symfony template variables available
@@ -1047,7 +1047,7 @@ class ActionBridge
     {
         [$aliasModule, $aliasAction] = $alias;
 
-        // _error — render error page
+        // _error - render error page
         if ('_error' === $aliasModule) {
             if ('unauthorized' === $aliasAction) {
                 $content = '<div id="content"><div class="container py-5 text-center">'
@@ -1069,12 +1069,12 @@ class ActionBridge
             }
         }
 
-        // _redirect — HTTP redirect
+        // _redirect - HTTP redirect
         if ('_redirect' === $aliasModule) {
             return new RedirectResponse($aliasAction, 302);
         }
 
-        // _viewer — universal entity viewer (standalone mode)
+        // _viewer - universal entity viewer (standalone mode)
         if ('_viewer' === $aliasModule) {
             $viewer = new StandaloneViewerController();
             if ('home' === $aliasAction) {
@@ -1237,7 +1237,7 @@ class ActionBridge
                 }
             }
 
-            // Last resort: content-based search — read each file looking for the class
+            // Last resort: content-based search - read each file looking for the class
             // definition. Slower but handles cases where filename != class name.
             foreach ($searchDirs as $dir) {
                 foreach (glob($dir . '/*.class.php') as $candidate) {
@@ -1284,7 +1284,7 @@ class ActionBridge
                     }
                 }
             } catch (\Throwable $propelError) {
-                // Propel failed — fall through to lightweight DB object
+                // Propel failed - fall through to lightweight DB object
                 error_log('[heratio] Propel getById failed for ' . $className . '#' . $row->object_id . ': ' . $propelError->getMessage());
             }
 

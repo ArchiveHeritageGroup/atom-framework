@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Propel ORM Shim — Standalone replacement for Propel 1.4.
+ * Propel ORM Shim - Standalone replacement for Propel 1.4.
  *
  * Provides the Propel static API that AtoM code calls, backed by
  * Laravel's database connection. This allows code using
@@ -28,7 +28,7 @@ class Propel
     /**
      * Get a PDO connection from Laravel Capsule.
      *
-     * @param string|null $name Connection name (ignored — single DB)
+     * @param string|null $name Connection name (ignored - single DB)
      *
      * @return \PDO
      */
@@ -39,7 +39,7 @@ class Propel
         }
 
         throw new \RuntimeException(
-            'Propel::getConnection() — Laravel Capsule not booted. '
+            'Propel::getConnection() - Laravel Capsule not booted. '
             . 'Call Kernel::boot() or bootstrap.php first.'
         );
     }
@@ -69,7 +69,7 @@ class Propel
     }
 
     /**
-     * Initialize Propel (no-op in standalone — Capsule handles this).
+     * Initialize Propel (no-op in standalone - Capsule handles this).
      */
     public static function initialize(): void
     {
@@ -101,7 +101,7 @@ class Propel
     }
 
     /**
-     * Close all connections (no-op in standalone — Capsule manages lifecycle).
+     * Close all connections (no-op in standalone - Capsule manages lifecycle).
      */
     public static function close(): void
     {
@@ -186,7 +186,7 @@ class Propel
                                 };
                             }
                         } catch (\Throwable $e) {
-                            // Table may not exist — return empty columns
+                            // Table may not exist - return empty columns
                         }
                     }
                 };

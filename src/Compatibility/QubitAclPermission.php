@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitAclPermission — Compatibility stub.
+ * QubitAclPermission - Compatibility stub.
  *
  * Column constants for the acl_permission table.
  * Used by ahgReportsPlugin for user permission queries.

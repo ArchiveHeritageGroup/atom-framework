@@ -16,9 +16,9 @@ use Illuminate\Http\Request;
  * and writes $_SESSION using Symfony's exact key format.
  *
  * Endpoints:
- *   POST /auth/login   — Authenticate and create session
- *   GET|POST /auth/logout — Destroy session
- *   GET /auth/me       — Return current user info
+ *   POST /auth/login   - Authenticate and create session
+ *   GET|POST /auth/logout - Destroy session
+ *   GET /auth/me       - Return current user info
  */
 class AuthController
 {
@@ -33,7 +33,7 @@ class AuthController
      */
     public function login(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        // GET request — show login page
+        // GET request - show login page
         if ($request->isMethod('GET')) {
             return $this->loginPage($request);
         }
@@ -133,7 +133,7 @@ class AuthController
             $sfUser = SfContextAdapter::getInstance()->getUser();
             $error = $sfUser->getFlash('error');
 
-            // Already authenticated — redirect to home
+            // Already authenticated - redirect to home
             if ($sfUser->isAuthenticated()) {
                 return new \Illuminate\Http\RedirectResponse('/');
             }

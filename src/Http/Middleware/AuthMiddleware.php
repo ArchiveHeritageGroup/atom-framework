@@ -106,7 +106,7 @@ class AuthMiddleware
             // Update last request timestamp
             $sfUser->updateLastRequest();
         } else {
-            // User is not authenticated — if they WERE authenticated, session was invalidated
+            // User is not authenticated - if they WERE authenticated, session was invalidated
             $prevAuthId = $_SESSION[self::SESSION_AUTH_KEY] ?? null;
             if ($prevAuthId !== null) {
                 $this->regenerateSession(null);
@@ -177,7 +177,7 @@ class AuthMiddleware
                     $notifyEnabled = false;
                 }
             } catch (\Throwable $e) {
-                // Settings table may not exist — default to enabled
+                // Settings table may not exist - default to enabled
             }
 
             if (!$notifyEnabled) {
@@ -248,7 +248,7 @@ class AuthMiddleware
                     '/',
                     '',
                     true,   // secure
-                    true,   // httponly (was false — security fix)
+                    true,   // httponly (was false - security fix)
                     false,  // raw
                     'Lax'   // samesite
                 )

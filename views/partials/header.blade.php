@@ -1,5 +1,5 @@
 {{--
-  Header partial — standalone navbar matching ahgThemeB5Plugin structure.
+  Header partial - standalone navbar matching ahgThemeB5Plugin structure.
   Uses MenuService for database-driven menus + SfUserAdapter for auth state.
 --}}
 @php
@@ -17,7 +17,7 @@
   $siteDescription = ConfigService::get('siteDescription', '');
   $enabledPlugins = MenuService::getEnabledPlugins();
 
-  // Main menu items (Add, Manage, Import, Admin) — only for authenticated users
+  // Main menu items (Add, Manage, Import, Admin) - only for authenticated users
   $mainMenuItems = $isAuthenticated ? MenuService::getMainMenu($currentCulture) : [];
 
   // Quick links

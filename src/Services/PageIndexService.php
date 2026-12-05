@@ -13,10 +13,10 @@ use Illuminate\Database\Capsule\Manager as DB;
  * and performs LLM-driven retrieval over them.
  *
  * Three document types supported:
- *   1. EAD finding aids — parsed from information_object + related tables
- *   2. Uploaded PDFs — text extracted via the AHG AI gateway OCR route
+ *   1. EAD finding aids - parsed from information_object + related tables
+ *   2. Uploaded PDFs - text extracted via the AHG AI gateway OCR route
  *      (https://ai.theahg.co.za/ai/v1/htr/legacy/ocr/extract, keyed)
- *   3. RiC-O metadata — queried from Fuseki via SPARQL
+ *   3. RiC-O metadata - queried from Fuseki via SPARQL
  *
  * @author The Archive and Heritage Group
  */

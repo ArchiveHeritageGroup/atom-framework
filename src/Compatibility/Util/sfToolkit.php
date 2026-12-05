@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfToolkit — Compatibility shim.
+ * sfToolkit - Compatibility shim.
  *
  * Key utility methods from vendor/symfony/lib/util/sfToolkit.class.php.
  * Only the methods actually used by AHG plugins are included.

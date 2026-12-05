@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitSearch — Compatibility stub.
+ * QubitSearch - Compatibility stub.
  *
  * Provides getInstance() for Elasticsearch integration.
  * In standalone mode, returns a no-op stub. Actual search
@@ -51,7 +51,7 @@ if (!class_exists('QubitSearch', false)) {
          */
         public function update($resource): void
         {
-            // No-op — Elasticsearch updates handled by search:populate CLI
+            // No-op - Elasticsearch updates handled by search:populate CLI
         }
 
         /**
@@ -71,7 +71,7 @@ if (!class_exists('QubitSearch', false)) {
         }
 
         /**
-         * Placeholder query method — returns empty result set.
+         * Placeholder query method - returns empty result set.
          */
         public function __call($name, $args)
         {

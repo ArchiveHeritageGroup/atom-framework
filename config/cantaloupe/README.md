@@ -7,7 +7,7 @@ Cantaloupe installation directory and point `delegate_script.pathname` at it.
 
 The image server reads files straight off disk. It does not know about AtoM's ACL,
 so without this delegate every master under `uploads/r/` is downloadable through
-the IIIF endpoint by anyone who can form the path — and those paths appear in every
+the IIIF endpoint by anyone who can form the path - and those paths appear in every
 manifest. The `/uploads/r/` nginx rules do not help: this is a different route to
 the same bytes.
 
@@ -24,7 +24,7 @@ default, which knows nothing about the file and answers "allow".
 
 **The endpoint answers 200 even when refusing.** The verdict is in the body
 (`{"allowed": false}`). This method treats any non-200 as a failed check and then
-fails open — so returning 403 to refuse a request has the opposite effect.
+fails open - so returning 403 to refuse a request has the opposite effect.
 
 Each of those failed silently and independently, and any one of them leaves the
 check inert while appearing to be configured.
@@ -36,4 +36,4 @@ check inert while appearing to be configured.
 
 A master must answer `{"allowed": false}`. Then request the same master through
 `/iiif/2/<identifier>/full/max/0/default.jpg` as an anonymous caller and confirm
-403. Restart Cantaloupe first — the delegate caches verdicts.
+403. Restart Cantaloupe first - the delegate caches verdicts.

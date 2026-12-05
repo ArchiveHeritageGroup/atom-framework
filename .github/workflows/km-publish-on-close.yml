@@ -2,7 +2,7 @@ name: KM publish on issue close
 
 # Publishes a doc to the AHG cross-agent KM corpus whenever an issue is
 # closed (or a PR is merged). Implements Phase 6 of the KM cross-agent
-# endpoint rollout — see /root/.claude/CLAUDE.md "KM auto-publish rule".
+# endpoint rollout - see /root/.claude/CLAUDE.md "KM auto-publish rule".
 #
 # The doc lands in km_agent_docs (project=<repo-short>) and becomes
 # queryable from every agent (Claude / Workbench / ahg-ai) via km_ask.
@@ -49,7 +49,7 @@ jobs:
           DOC_TITLE="$EVENT_TYPE #$NUM closed: $TITLE"
 
           # Compose body + final payload via jq (heredocs collide with the
-          # YAML literal block-scalar indent — that's what broke the 2026-05-25
+          # YAML literal block-scalar indent - that's what broke the 2026-05-25
           # first cut). All inputs flow in via --arg, jq does the concat.
           jq -n \
             --arg title      "$DOC_TITLE" \
@@ -86,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${KM_API_KEY:-}" ] || [ -z "${KM_BASE_URL:-}" ]; then
-            echo "::warning::KM_API_KEY or KM_BASE_URL secret missing — skipping publish"
+            echo "::warning::KM_API_KEY or KM_BASE_URL secret missing - skipping publish"
             exit 0
           fi
           # Never fail the workflow because KM is down

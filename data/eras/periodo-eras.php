@@ -174,7 +174,7 @@ return [
     '4th century ce' => ['0301-01-01', '0400-12-31'], // 4th century CE
     '4th century ce - end roman empire' => ['0301-01-01', '0395-12-31'], // 4th century CE - End Roman Empire
     '4th century ce - start of the eastern roman empire' => ['0396-01-01', '0400-12-31'], // 4th century CE - Start of the Eastern Roman Empire
-    '4th century ce – beginning of western roman empire' => ['0396-01-01', '0400-12-31'], // 4th century CE – Beginning of Western Roman Empire
+    '4th century ce - beginning of western roman empire' => ['0396-01-01', '0400-12-31'], // 4th century CE - Beginning of Western Roman Empire
     '4th quarter 1st century ce' => ['0076-01-01', '0100-12-31'], // 4th quarter 1st century CE
     '4th quarter 2nd century ce' => ['0176-01-01', '0200-12-31'], // 4th quarter 2nd century CE
     '4th quarter 3rd century ce' => ['0276-01-01', '0300-12-31'], // 4th quarter 3rd century CE
@@ -688,7 +688,7 @@ return [
     'constantines, 306-363' => ['0306-01-01', '0363-12-31'], // Constantines, 306-363
     'constantinian dynasty' => ['0307-01-01', '0364-12-31'], // Constantinian Dynasty
     'constantinian dynasty (roman noricum)' => ['0307-01-01', '0364-12-31'], // Constantinian dynasty (Roman Noricum)
-    'constantius i \"chlorus\" (west) – galerius (east)' => ['0305-01-01', '0306-12-31'], // Constantius I "Chlorus" (West) – Galerius (East) 
+    'constantius i \"chlorus\" (west) - galerius (east)' => ['0305-01-01', '0306-12-31'], // Constantius I "Chlorus" (West) - Galerius (East) 
     'constantius ii, 337-361' => ['0337-01-01', '0361-12-31'], // Constantius II, 337-361
     'constitutional period, 1789-1809' => ['1789-01-01', '1809-12-31'], // Constitutional period, 1789-1809
     'consulate and first empire, 1799-1815' => ['1799-01-01', '1815-12-31'], // Consulate and First Empire, 1799-1815
@@ -847,7 +847,7 @@ return [
     'early middle ages' => ['0477-01-01', '0830-12-31'], // Early Middle Ages
     'early middle ages 1' => ['0581-01-01', '0650-12-31'], // Early Middle Ages 1
     'early middle ages 2' => ['0651-01-01', '0800-12-31'], // Early Middle Ages 2
-    'early middle ages 2–4' => ['0651-01-01', '1150-12-31'], // Early Middle Ages 2–4
+    'early middle ages 2-4' => ['0651-01-01', '1150-12-31'], // Early Middle Ages 2-4
     'early middle ages 3' => ['0801-01-01', '0930-12-31'], // Early Middle Ages 3
     'early middle ages 4' => ['0931-01-01', '1150-12-31'], // Early Middle Ages 4
     'early middle ages a' => ['0450-01-01', '0525-12-31'], // Early Middle Ages A
@@ -1270,9 +1270,9 @@ return [
     'high medieval' => ['1187-01-01', '1395-12-31'], // High Medieval
     'high medieval period' => ['1250-01-01', '1350-12-31'], // High Medieval Period
     'high middle ages' => ['0900-01-01', '1249-12-31'], // high Middle Ages
-    'high middle ages–modern period' => ['1201-01-01', '1800-12-31'], // High Middle Ages–Modern Period
+    'high middle ages-modern period' => ['1201-01-01', '1800-12-31'], // High Middle Ages-Modern Period
     'high rim horizon' => ['0900-01-01', '1100-12-31'], // High Rim Horizon
-    'high–late middle ages' => ['1201-01-01', '1500-12-31'], // High–Late Middle Ages
+    'high-late middle ages' => ['1201-01-01', '1500-12-31'], // High-Late Middle Ages
     'hispanic-indigenous period' => ['1551-01-01', '1650-12-31'], // Hispanic-Indigenous Period
     'hispanic-indigenous stage' => ['1551-01-01', '1850-12-31'], // Hispanic-Indigenous Stage
     'hispano-visigothic' => ['0507-01-01', '0711-12-31'], // Hispano-Visigothic
@@ -2024,7 +2024,7 @@ return [
     'middle ages, 500-1500' => ['0500-01-01', '1500-12-31'], // Middle Ages, 500-1500
     'middle ages, 843-1517' => ['0843-01-01', '1517-12-31'], // Middle Ages, 843-1517
     'middle ages, 843-1555' => ['0843-01-01', '1555-12-31'], // Middle Ages, 843-1555
-    'middle ages–modern period' => ['0581-01-01', '1800-12-31'], // Middle Ages–Modern Period
+    'middle ages-modern period' => ['0581-01-01', '1800-12-31'], // Middle Ages-Modern Period
     'middle agro-pottery period' => ['0750-01-01', '1050-12-31'], // Middle Agro-Pottery Period
     'middle avar period' => ['0630-01-01', '0680-12-31'], // Middle Avar Period
     'middle byzantine' => ['0900-01-01', '1204-12-31'], // Middle Byzantine
@@ -2109,7 +2109,7 @@ return [
     'modern times' => ['1821-01-01', '2000-12-31'], // Modern times
     'modern times (17th & 18th c)' => ['1661-01-01', '1799-12-31'], // Modern times (17th & 18th C)
     'modern, 1580-' => ['1580-01-01', '2015-12-31'], // Modern, 1580-
-    'modern–industrial period' => ['1501-01-01', '2000-12-31'], // Modern–Industrial Period
+    'modern-industrial period' => ['1501-01-01', '2000-12-31'], // Modern-Industrial Period
     'mohammad reza pahlavi, 1941-1979' => ['1941-01-01', '1979-12-31'], // Mohammad Reza Pahlavi, 1941-1979
     'mohammed ali, 1805-1849' => ['1805-01-01', '1849-12-31'], // Mohammed Ali, 1805-1849
     'moingona' => ['1000-01-01', '1673-12-31'], // Moingona

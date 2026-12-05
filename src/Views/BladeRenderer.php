@@ -46,7 +46,7 @@ class BladeRenderer
                 try {
                     \sfApplicationConfiguration::getActive()->loadHelpers(['Partial', 'Url', 'Tag', 'Asset', 'Number', 'Date', 'Escaping']);
                 } catch (\Throwable $e) {
-                    // Helpers may already be loaded — ignore
+                    // Helpers may already be loaded - ignore
                 }
             }
         }
@@ -171,7 +171,7 @@ class BladeRenderer
      */
     private function registerDirectives(): void
     {
-        // @cspNonce — outputs the CSP nonce as an HTML attribute
+        // @cspNonce - outputs the CSP nonce as an HTML attribute
         $this->compiler->directive('cspNonce', function () {
             return '<?php echo csp_nonce_attr(); ?>';
         });
@@ -181,17 +181,17 @@ class BladeRenderer
             return "<?php echo atom_url({$expression}); ?>";
         });
 
-        // @trans('Key text') — i18n translation
+        // @trans('Key text') - i18n translation
         $this->compiler->directive('trans', function ($expression) {
             return "<?php echo __({$expression}); ?>";
         });
 
-        // @config('key', 'default') — sfConfig access
+        // @config('key', 'default') - sfConfig access
         $this->compiler->directive('config', function ($expression) {
             return "<?php echo \\AtomFramework\\Services\\ConfigService::get({$expression}); ?>";
         });
 
-        // @slot_('name') / @endslot_ — bridge to Symfony slot system
+        // @slot_('name') / @endslot_ - bridge to Symfony slot system
         $this->compiler->directive('slot_', function ($expression) {
             return "<?php slot({$expression}); ?>";
         });
@@ -199,7 +199,7 @@ class BladeRenderer
             return '<?php end_slot(); ?>';
         });
 
-        // @authenticated / @endauthenticated — standalone-safe
+        // @authenticated / @endauthenticated - standalone-safe
         $this->compiler->directive('authenticated', function () {
             return '<?php if (isset($sf_user) && $sf_user->isAuthenticated()): ?>';
         });
@@ -207,7 +207,7 @@ class BladeRenderer
             return '<?php endif; ?>';
         });
 
-        // @admin / @endadmin — standalone-safe
+        // @admin / @endadmin - standalone-safe
         $this->compiler->directive('admin', function () {
             return '<?php if (isset($sf_user) && $sf_user->isAdministrator()): ?>';
         });

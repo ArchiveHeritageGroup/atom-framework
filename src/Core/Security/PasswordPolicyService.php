@@ -5,7 +5,7 @@ namespace AtomFramework\Core\Security;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Password Policy Service — expiry and history enforcement.
+ * Password Policy Service - expiry and history enforcement.
  *
  * Enforces:
  * - Password expiry (configurable days, default 90)
@@ -57,7 +57,7 @@ class PasswordPolicyService
             ->value('changed_at');
 
         if (!$lastChange) {
-            // No password history — treat as expired to force initial recording
+            // No password history - treat as expired to force initial recording
             return true;
         }
 

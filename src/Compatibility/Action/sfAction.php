@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfAction — Compatibility shim.
+ * sfAction - Compatibility shim.
  *
  * Faithful port of vendor/symfony/lib/action/sfAction.class.php.
  * Extends sfComponent with forwarding, redirecting, template management, and security.
@@ -265,7 +265,7 @@ if (!class_exists('sfAction', false)) {
         }
 
         /**
-         * Validate the request — returns true by default.
+         * Validate the request - returns true by default.
          *
          * @return bool
          */
@@ -275,7 +275,7 @@ if (!class_exists('sfAction', false)) {
         }
 
         /**
-         * Handle validation error — called when validate() returns false.
+         * Handle validation error - called when validate() returns false.
          *
          * @return string  sfView constant
          */
@@ -285,7 +285,7 @@ if (!class_exists('sfAction', false)) {
         }
 
         /**
-         * Get default view — returned when execute returns sfView::INPUT.
+         * Get default view - returned when execute returns sfView::INPUT.
          *
          * @return string
          */

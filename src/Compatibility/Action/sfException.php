@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfException — Compatibility shim.
+ * sfException - Compatibility shim.
  *
  * Base exception for Symfony 1.x. Provides printStackTrace() and context access.
  */

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitDeaccession — Compatibility shim.
+ * QubitDeaccession - Compatibility shim.
  *
  * Read-only stub for deaccession records with i18n support.
  * Deaccessions are linked to parent accession objects.

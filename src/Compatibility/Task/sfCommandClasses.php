@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Symfony 1.x CLI command classes — standalone stubs.
+ * Symfony 1.x CLI command classes - standalone stubs.
  *
  * Provides sfCommandOption, sfCommandArgument, sfFormatter,
  * sfEventDispatcher so plugin task files can be loaded without Symfony.
@@ -185,7 +185,7 @@ if (!class_exists('sfDatabaseManager', false)) {
     {
         public function __construct($configuration = null, $autoconnect = true)
         {
-            // No-op — Laravel Capsule manages connections.
+            // No-op - Laravel Capsule manages connections.
             // Tasks that call `new sfDatabaseManager($this->configuration)`
             // just need this to not crash. The DB is already booted by sfBaseTask::run().
         }

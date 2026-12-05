@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sfComponent — Compatibility shim.
+ * sfComponent - Compatibility shim.
  *
  * Faithful port of vendor/symfony/lib/action/sfComponent.class.php.
  * Base class for all components. Manages template variables, context, request/response.

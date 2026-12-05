@@ -443,7 +443,7 @@ class QueryUnderstandingService
         }
 
         // Year ranges (1950-1960)
-        if (preg_match_all('/\b(1[0-9]{3}|20[0-2][0-9])\s*[-–to]+\s*(1[0-9]{3}|20[0-2][0-9])\b/', $query, $matches, PREG_SET_ORDER)) {
+        if (preg_match_all('/\b(1[0-9]{3}|20[0-2][0-9])\s*[--to]+\s*(1[0-9]{3}|20[0-2][0-9])\b/', $query, $matches, PREG_SET_ORDER)) {
             foreach ($matches as $match) {
                 $references[] = [
                     'type' => 'range',

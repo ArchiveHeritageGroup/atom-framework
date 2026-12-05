@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitJob — Compatibility stub.
+ * QubitJob - Compatibility stub.
  *
  * Column constants + runJob() for background job execution.
  * Used by ahgTermTaxonomyPlugin, ahgAccessionManagePlugin, ahgStorageManagePlugin.

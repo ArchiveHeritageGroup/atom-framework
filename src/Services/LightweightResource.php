@@ -28,7 +28,7 @@ class LightweightResource implements \ArrayAccess
         $this->data = $data;
     }
 
-    // ArrayAccess — required for url_for([$resource, 'module' => '...']) compatibility
+    // ArrayAccess - required for url_for([$resource, 'module' => '...']) compatibility
     public function offsetExists($offset): bool
     {
         return $this->__isset((string) $offset);

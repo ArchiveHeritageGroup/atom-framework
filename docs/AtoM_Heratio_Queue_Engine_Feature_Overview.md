@@ -1,4 +1,4 @@
-# AtoM Heratio — Queue Engine Feature Overview
+# AtoM Heratio - Queue Engine Feature Overview
 
 **Product:** AtoM Heratio Framework v2.8.2
 **Component:** Durable Workflow Engine for Background Jobs

@@ -172,7 +172,7 @@ class FileValidationService
             }
         }
 
-        // application/octet-stream is generic — allow if the extension itself is allowed
+        // application/octet-stream is generic - allow if the extension itself is allowed
         if (!$mimeAllowed && $detectedMime === 'application/octet-stream') {
             $mimeAllowed = true;
         }

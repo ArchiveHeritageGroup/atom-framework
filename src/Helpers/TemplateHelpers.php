@@ -33,7 +33,7 @@ if (!function_exists('url_for')) {
      */
     function url_for($routeOrResource, $options = []): string
     {
-        // String URL — return as-is (or resolve named route)
+        // String URL - return as-is (or resolve named route)
         if (is_string($routeOrResource)) {
             if (str_starts_with($routeOrResource, '@')) {
                 return _resolve_named_route($routeOrResource);
@@ -189,7 +189,7 @@ if (!function_exists('get_partial')) {
             return ComponentRenderer::renderPartial($module, $partial, $vars);
         }
 
-        // Just a partial name — try current module context
+        // Just a partial name - try current module context
         if (!str_starts_with($templateName, '_')) {
             $templateName = '_' . $templateName;
         }
@@ -401,7 +401,7 @@ if (!function_exists('use_helper')) {
     function use_helper(...$helpers): void
     {
         // In Symfony mode, this is handled by sfApplicationConfiguration.
-        // In standalone, helpers are auto-loaded — nothing to do.
+        // In standalone, helpers are auto-loaded - nothing to do.
     }
 }
 
@@ -435,7 +435,7 @@ if (!function_exists('format_date')) {
      *
      * @param mixed  $date   Date string, timestamp, or DateTime object
      * @param string $format Format string ('f' = full, 'D' = medium, 'p' = pattern, or PHP date format)
-     * @param string $culture Culture code (unused in standalone — uses PHP locale)
+     * @param string $culture Culture code (unused in standalone - uses PHP locale)
      */
     function format_date($date, $format = 'f', $culture = null): string
     {
@@ -473,7 +473,7 @@ if (!function_exists('format_date')) {
             case 't':  // time only
                 return date('g:i A', $timestamp);
 
-            case 'p':  // custom pattern — fallback to ISO
+            case 'p':  // custom pattern - fallback to ISO
                 return date('Y-m-d H:i:s', $timestamp);
 
             default:

@@ -54,7 +54,7 @@ not use it, and the existing OIDC check could later be expressed through it.
 ## Why a directory rather than one file
 
 One file per plugin means a package manager can add and remove its own entry
-without reading, merging and rewriting a shared file — the same reason
+without reading, merging and rewriting a shared file - the same reason
 `conf.d`-style directories are used elsewhere. It also makes an uninstall a
 deletion rather than an edit.
 

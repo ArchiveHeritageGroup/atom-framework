@@ -23,7 +23,7 @@ feedback buttons, the contributed Manage menu rows, and a redaction save returni
 `{"success":true}`.
 
 The other 27 patches are not required for the plugins to function. They are base-AtoM
-fixes — ACL, CSV import, finding aids, security.yml — and belong upstream, not in a
+fixes - ACL, CSV import, finding aids, security.yml - and belong upstream, not in a
 distribution. Two of them are whole-file copies of 1,200 and 2,900 lines, which cannot
 survive an upstream release.
 
@@ -54,14 +54,14 @@ Two faults surfaced while porting. Moving the methods into a namespace made thei
 unqualified `sfConfig` and `Exception` references resolve as
 `AtomFramework\Config\sfConfig`; because `resolve()` catches `Throwable`, the site came
 up as a stock AtoM with nothing explaining why. And the routing preloads are
-load-bearing — `RouteLoader` instantiates `AhgMetadataRoute`, `AddActionRoute` and
+load-bearing - `RouteLoader` instantiates `AhgMetadataRoute`, `AddActionRoute` and
 `SafeRequestRoute` by name outside any autoloader, so dropping the requires produced
 0-byte responses site-wide.
 
 ## Can a file in the project root replace it?
 
-Not with stock AtoM. AtoM does activate a plugin from a file — `activate-oidc-plugin`
-in the project root adds `arOidcPlugin`, and that check is upstream code — but it is
+Not with stock AtoM. AtoM does activate a plugin from a file - `activate-oidc-plugin`
+in the project root adds `arOidcPlugin`, and that check is upstream code - but it is
 hardcoded to that one plugin name.
 
 That is the precedent for the upstream ask: generalise it to a `config/plugins.d`

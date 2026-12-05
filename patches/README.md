@@ -33,7 +33,7 @@ Changes throw to return in Zend_Acl_Role_Registry::add()
 
 ## apps/qubit/modules/digitalobject/templates/_imageflow.php
 Modern Slick carousel template replacing the old ImageFlow coverflow.
-Required for Bootstrap 5 theme — without this patch, child digital objects
+Required for Bootstrap 5 theme - without this patch, child digital objects
 display as stacked images instead of a carousel.
 
 ## apps/qubit/modules/user/actions/loginAction.class.php
@@ -50,6 +50,6 @@ Integrates PasswordPolicyService for password security:
 Base-AtoM user-menu templates. Heratio's install removes them (it renders the
 user menu via ahgThemeB5Plugin's _userMenu.mod_standard.php override). They are
 required for the base-AtoM fallback mode (`ahg_active_theme` != ahgThemeB5Plugin,
-or `.heratio_disabled` flag) — without them the base-mode layout fatals on a
+or `.heratio_disabled` flag) - without them the base-mode layout fatals on a
 missing _userMenu.php. The Heratio theme override still wins in Heratio mode, so
 restoring them is safe for both modes.

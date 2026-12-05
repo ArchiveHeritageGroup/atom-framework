@@ -1,5 +1,5 @@
 -- =============================================================================
--- Schema Upgrades — Safe ALTER statements for existing deployments
+-- Schema Upgrades - Safe ALTER statements for existing deployments
 -- Run by bin/install Step 1b. All statements are idempotent.
 -- =============================================================================
 

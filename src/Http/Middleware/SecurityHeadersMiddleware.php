@@ -34,7 +34,7 @@ class SecurityHeadersMiddleware
         // Prevent MIME type sniffing
         $response->headers->set('X-Content-Type-Options', 'nosniff', false);
 
-        // Prevent clickjacking — only allow framing from same origin
+        // Prevent clickjacking - only allow framing from same origin
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN', false);
 
         // Control referrer information sent with requests
@@ -46,7 +46,7 @@ class SecurityHeadersMiddleware
         // Prevent cross-domain policy file loading (Flash/Acrobat)
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none', false);
 
-        // HSTS — only on HTTPS connections
+        // HSTS - only on HTTPS connections
         if ($request->isSecure() || ConfigService::getBool('require_ssl_admin', false)) {
             $response->headers->set(
                 'Strict-Transport-Security',

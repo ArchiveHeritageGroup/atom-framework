@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitAuditLog — Compatibility stub.
+ * QubitAuditLog - Compatibility stub.
  *
  * Column constants for the audit_log table.
  * Used by ahgSearchPlugin descriptionUpdatesAction.

@@ -10,7 +10,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * Implements RFC 6238 TOTP and RFC 4226 HOTP for two-factor authentication.
  * Compatible with Google Authenticator, Authy, Microsoft Authenticator, etc.
  *
- * Uses PHP built-in HMAC-SHA1 — no external library required.
+ * Uses PHP built-in HMAC-SHA1 - no external library required.
  *
  * Storage: `user_totp_secret` table (user_id, secret, verified, created_at).
  * The secret is stored encrypted if EncryptionService is available.
@@ -46,7 +46,7 @@ class TotpService
     {
         $secret = self::generateBase32Secret(32);
 
-        // Store (or replace) the secret — not yet verified until user confirms
+        // Store (or replace) the secret - not yet verified until user confirms
         if (self::tableExists()) {
             DB::table('user_totp_secret')
                 ->where('user_id', $userId)
@@ -232,7 +232,7 @@ class TotpService
     /**
      * Generate a QR code as a data URI (SVG) for the provisioning URI.
      *
-     * Uses a simple inline SVG QR code generator — no external dependencies.
+     * Uses a simple inline SVG QR code generator - no external dependencies.
      * Falls back to a Google Charts URL if SVG generation is not possible.
      *
      * @param string $uri The otpauth:// URI

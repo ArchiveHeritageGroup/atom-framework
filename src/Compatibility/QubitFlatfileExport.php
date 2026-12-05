@@ -1,7 +1,7 @@
 <?php
 
 /**
- * QubitFlatfileExport — Compatibility shim.
+ * QubitFlatfileExport - Compatibility shim.
  *
  * Minimal stub for the CSV/flatfile export framework.
  * The full class (~600 lines) handles YAML-configured CSV export.

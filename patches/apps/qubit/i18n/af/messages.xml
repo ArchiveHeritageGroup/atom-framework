@@ -6184,8 +6184,8 @@ hidden elements
         <note>https://github.com/artefactual/atom/blob/master/apps/qubit/modules/user/templates/editSuccess.mod_standard.php</note>
       </trans-unit>
       <trans-unit id="7c6ebbcaa294e78319d052103c0780f99d305c52">
-        <source xml:space="preserve">Your description has been updated. Lower level descriptions are being updated now – check the &lt;a href="%1"&gt;job scheduler page&lt;/a&gt; for status and details.</source>
-        <target xml:space="preserve">Jou beskrywing is opgedateer. Laer vlak beskrywings word nou opgedateer – gaan na die &lt;a href="%1"&gt;werkskeduleerderbladsy&lt;/a&gt; vir status en besonderhede.</target>
+        <source xml:space="preserve">Your description has been updated. Lower level descriptions are being updated now - check the &lt;a href="%1"&gt;job scheduler page&lt;/a&gt; for status and details.</source>
+        <target xml:space="preserve">Jou beskrywing is opgedateer. Laer vlak beskrywings word nou opgedateer - gaan na die &lt;a href="%1"&gt;werkskeduleerderbladsy&lt;/a&gt; vir status en besonderhede.</target>
         <note>https://github.com/artefactual/atom/blob/master/apps/qubit/modules/informationobject/actions/updatePublicationStatusAction.class.php</note>
       </trans-unit>
       <trans-unit id="3ce21b73e93a6e6184c5b82162d8d2b7a5d5b4a4">
@@ -6209,7 +6209,7 @@ hidden elements
         <note>https://github.com/artefactual/atom/blob/master/apps/qubit/modules/user/actions/editAction.class.php</note>
       </trans-unit>
       <trans-unit id="d449e5a576cfd87e8b35c9f77eab5fba5d3f3719">
-        <source xml:space="preserve">Your term has been updated. Its related descriptions are being updated asynchronously – check the &lt;a class="alert-link" href="%1"&gt;job scheduler page&lt;/a&gt; for status and details.</source>
+        <source xml:space="preserve">Your term has been updated. Its related descriptions are being updated asynchronously - check the &lt;a class="alert-link" href="%1"&gt;job scheduler page&lt;/a&gt; for status and details.</source>
         <target xml:space="preserve"/>
         <note>https://github.com/artefactual/atom/blob/master/apps/qubit/modules/term/actions/editAction.class.php</note>
       </trans-unit>

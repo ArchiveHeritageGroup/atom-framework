@@ -1,12 +1,12 @@
 <?php
 
 /**
- * QubitAuditObject — Compatibility stub.
+ * QubitAuditObject - Compatibility stub.
  *
  * Provides column constants for the audit_object table (base AtoM arAuditPlugin).
  * Used by ahgReportsPlugin reportUserAction for audit trail queries.
  *
- * Note: The audit_object table may not exist — ahgAuditTrailPlugin uses audit_log instead.
+ * Note: The audit_object table may not exist - ahgAuditTrailPlugin uses audit_log instead.
  * These constants allow Criteria queries to build SQL even if the table is absent.
  */
 if (!class_exists('QubitAuditObject', false)) {

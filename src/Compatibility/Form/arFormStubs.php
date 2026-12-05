@@ -210,7 +210,7 @@ if (!class_exists('arB5WidgetFormInputFileEditable', false)) {
 if (!class_exists('arWidgetFormSelectRadio', false)) {
     class arWidgetFormSelectRadio extends sfWidgetFormSelectRadio
     {
-        // Identical to sfWidgetFormSelectRadio — exists as an alias
+        // Identical to sfWidgetFormSelectRadio - exists as an alias
         // in AtoM's lib/form/ directory. Some plugins reference it directly.
     }
 }
