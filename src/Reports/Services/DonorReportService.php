@@ -7,7 +7,6 @@ namespace AtomExtensions\Reports\Services;
 use AtomExtensions\Helpers\CultureHelper;
 
 use AtomExtensions\Reports\Filters\ReportFilter;
-use AtomExtensions\Repositories\DonorRepository;
 use AtomExtensions\Services\TermService;
 use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Query\Builder;
@@ -30,8 +29,9 @@ final class DonorReportService
         'page' => 1,
     ];
 
+    // The donor repository it once took was never used and no longer exists;
+    // asking for it made the donor report fail (audit, Dec 2026).
     public function __construct(
-        private readonly DonorRepository $repository,
         private readonly TermService $termService,
         private readonly LoggerInterface $logger
     ) {
