@@ -83,6 +83,15 @@ class AhgCliConfiguration extends ProjectConfiguration
         $plugins = $this->getPlugins();
 
         foreach ($this->ahgEnabledPlugins() as $plugin) {
+            // AHG plugins only. Stock plugins (arOaiPlugin, arRestApiPlugin, ...)
+            // are loaded by AtoM's own application configuration once its class
+            // autoloading is up; added here, at project level, arOaiPlugin's
+            // initialize() calls QubitOai before lib/ is autoloadable, and every
+            // background task (ingest commit, backup, export) died on start.
+            if (0 !== strpos($plugin, 'ahg')) {
+                continue;
+            }
+
             // Only what is actually on disk. A row for a plugin that has been
             // removed would otherwise abort the whole CLI with a path error,
             // which is a poor trade for a stale database row.
