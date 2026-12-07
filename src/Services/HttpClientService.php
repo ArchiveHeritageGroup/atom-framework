@@ -228,6 +228,16 @@ class HttpClientService
                 $redirectOptions = $options;
                 $redirectOptions['_redirectCount'] = $redirectCount + 1;
 
+                // Credentials go only to the host they were meant for: a redirect to
+                // another host, or from https to http, drops Authorization, cookies and
+                // API keys, and the caller's trusted-host exemption (audit, Dec 2026).
+                $next = parse_url($location) ?: [];
+                if (strcasecmp((string) ($next['host'] ?? ''), (string) $host) !== 0
+                    || ('https' === strtolower((string) $scheme) && 'https' !== strtolower((string) ($next['scheme'] ?? '')))) {
+                    $headers = self::withoutCredentials($headers);
+                    unset($redirectOptions['trustedHost']);
+                }
+
                 // Re-validate the redirect target (SSRF protection on redirects)
                 return self::request($method === 'POST' && in_array($httpCode, [301, 302, 303]) ? 'GET' : $method, $location, $body, $headers, $redirectOptions);
             }
@@ -248,6 +258,21 @@ class HttpClientService
      * @param string $ip The IP address to check
      * @return bool True if the IP is private/reserved
      */
+    /** Headers without credentials (Authorization, cookies, API keys, tokens). */
+    private static function withoutCredentials(array $headers): array
+    {
+        $out = [];
+        foreach ($headers as $key => $value) {
+            $name = is_int($key) ? strtok((string) $value, ':') : (string) $key;
+            if (preg_match('/^\s*(authorization|proxy-authorization|cookie|x-api-key|api-key|x-auth-token|x-csrf-token)\s*$/i', (string) $name)) {
+                continue;
+            }
+            $out[$key] = $value;
+        }
+
+        return $out;
+    }
+
     public static function isPrivateIp(string $ip): bool
     {
         // Check against blocked hosts list
