@@ -59,11 +59,13 @@ class AddSuperuserCommand extends BaseCommand
             return 1;
         }
 
-        // Argon2id over plaintext, empty salt (migration 2026-06-15; fixes prior
-        // raw-sha1 storage that AuthService could not verify).
-        $ph = \AtomFramework\Core\Security\PasswordService::hash($password);
-        $passwordHash = $ph['password_hash'];
-        $salt = $ph['salt'];
+        // A random salt and password_hash(sha1(salt.plaintext)), as tools:reset-password
+        // writes: the form stock AtoM's QubitUser::checkCredentials() verifies, and
+        // PasswordService::verify() accepts too. PasswordService::hash() (Argon2id,
+        // empty salt) left a new administrator unable to sign in on a stock site
+        // (found on the test VM, 7 Dec 2026).
+        $salt = bin2hex(random_bytes(16));
+        $passwordHash = password_hash(sha1($salt.$password), PASSWORD_DEFAULT);
 
         $now = date('Y-m-d H:i:s');
 

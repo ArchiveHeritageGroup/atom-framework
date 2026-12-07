@@ -123,7 +123,9 @@ head1 "R14 Crons for the authority completeness scan and integrity schedule"
 for job in "authority:completeness-scan:ahgAuthorityPlugin:weekly, or the authority dashboard shows 0 scored" "integrity:schedule:ahgIntegrityPlugin:hourly with --run-due, or fixity never runs"; do
   name=${job%%:*}; rest=${job#*:}; name="$name:${rest%%:*}"; rest=${rest#*:}; plug=${rest%%:*}; why=${rest#*:}
   # The task, not the plugin folder: every site has every plugin's folder, enabled or not.
-  if ! sudo -u www-data php "$ROOT/symfony" help "$name" >/dev/null 2>&1; then skip "$name: no such task here ($plug not enabled)"; continue; fi
+  # Read the help text, not the exit status: a symfony that crashes on start exits 0 and
+  # made a missing task look present (WDB, 7 Dec 2026).
+  if [[ "$(sudo -u www-data php "$ROOT/symfony" help "$name" 2>&1)" != *"Usage:"*"$name"* ]]; then skip "$name: no such task here ($plug not enabled)"; continue; fi
   if sudo grep -lsE "$name" /etc/cron.d/* /var/spool/cron/crontabs/* 2>/dev/null | xargs -r sudo grep -lsE "($ROOT|$PLUGINS)([/ ;&]|\$)" >/dev/null 2>&1
   then pass "$name scheduled"; else fail "no cron runs $name for $ROOT"; fix "$why: add it to /etc/cron.d as www-data (see the psis-maintenance cron on the main host)"; fi
 done
