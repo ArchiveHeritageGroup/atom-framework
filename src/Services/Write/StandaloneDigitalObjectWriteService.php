@@ -58,15 +58,14 @@ class StandaloneDigitalObjectWriteService implements DigitalObjectWriteServiceIn
                 'updated_at' => $now,
             ]);
 
-            // Relative path from uploads dir
-            $relativePath = str_replace($uploadDir, '', $filePath);
-
+            // digital_object.path is the web folder with a trailing slash; the
+            // file name is in name, as base AtoM stores it.
             DB::table('digital_object')->insert([
                 'id' => $doObjectId,
-                'information_object_id' => $objectId,
+                'object_id' => $objectId,
                 'usage_id' => $usageId,
                 'name' => $filename,
-                'path' => $relativePath,
+                'path' => '/uploads/r/'.$objectId.'/',
                 'mime_type' => $mimeType,
                 'byte_size' => $byteSize,
                 'checksum' => $checksum,
@@ -90,7 +89,7 @@ class StandaloneDigitalObjectWriteService implements DigitalObjectWriteServiceIn
             return;
         }
 
-        $attributes['updated_at'] = date('Y-m-d H:i:s');
+        // digital_object has no updated_at; the timestamp lives on object (below).
         DB::table('digital_object')->where('id', $id)->update($attributes);
 
         DB::table('object')->where('id', $id)->update([
@@ -132,21 +131,24 @@ class StandaloneDigitalObjectWriteService implements DigitalObjectWriteServiceIn
             throw new \InvalidArgumentException("Parent digital object #{$parentId} not found.");
         }
 
-        $objectId = DB::table('object')->insertGetId([
-            'class_name' => 'QubitDigitalObject',
-            'created_at' => date('Y-m-d H:i:s'),
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
+        // Both rows or neither: a failed digital_object insert must not leave an
+        // orphan object row. Derivatives carry no object_id (base AtoM leaves
+        // it NULL; the record is reached through parent_id).
+        return DB::transaction(function () use ($parentId, $attributes) {
+            $now = date('Y-m-d H:i:s');
+            $objectId = DB::table('object')->insertGetId([
+                'class_name' => 'QubitDigitalObject',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
 
-        $doAttributes = array_merge([
-            'id' => $objectId,
-            'information_object_id' => $parentDo->information_object_id,
-            'parent_id' => $parentId,
-        ], $attributes);
+            DB::table('digital_object')->insert(array_merge($attributes, [
+                'id' => $objectId,
+                'parent_id' => $parentId,
+            ]));
 
-        DB::table('digital_object')->insert($doAttributes);
-
-        return $objectId;
+            return $objectId;
+        });
     }
 
     public function delete(int $id): bool
@@ -194,10 +196,9 @@ class StandaloneDigitalObjectWriteService implements DigitalObjectWriteServiceIn
         string $mimeType
     ): void {
         $dir = dirname($masterPath);
-        $ext = pathinfo($masterPath, PATHINFO_EXTENSION) ?: 'jpg';
 
         // Reference image (480px wide)
-        $refFilename = pathinfo($masterPath, PATHINFO_FILENAME) . '_reference.' . $ext;
+        $refFilename = pathinfo($masterPath, PATHINFO_FILENAME) . '_141.jpg';
         $refPath = $dir . '/' . $refFilename;
         $refCmd = sprintf(
             'convert %s -resize 480 %s 2>/dev/null',
@@ -211,8 +212,8 @@ class StandaloneDigitalObjectWriteService implements DigitalObjectWriteServiceIn
             $this->createDerivative($masterDoId, [
                 'usage_id' => $refUsageId,
                 'name' => $refFilename,
-                'path' => str_replace($uploadDir, '', $refPath),
-                'mime_type' => $mimeType,
+                'path' => '/uploads'.str_replace($uploadDir, '', $dir).'/',
+                'mime_type' => 'image/jpeg',
                 'byte_size' => filesize($refPath),
                 'checksum' => hash_file('sha256', $refPath),
                 'checksum_type' => 'sha256',
@@ -221,7 +222,7 @@ class StandaloneDigitalObjectWriteService implements DigitalObjectWriteServiceIn
         }
 
         // Thumbnail (150x150 crop)
-        $thumbFilename = pathinfo($masterPath, PATHINFO_FILENAME) . '_thumbnail.' . $ext;
+        $thumbFilename = pathinfo($masterPath, PATHINFO_FILENAME) . '_142.jpg';
         $thumbPath = $dir . '/' . $thumbFilename;
         $thumbCmd = sprintf(
             'convert %s -thumbnail 150x150^ -gravity center -extent 150x150 %s 2>/dev/null',
@@ -235,8 +236,8 @@ class StandaloneDigitalObjectWriteService implements DigitalObjectWriteServiceIn
             $this->createDerivative($masterDoId, [
                 'usage_id' => $thumbUsageId,
                 'name' => $thumbFilename,
-                'path' => str_replace($uploadDir, '', $thumbPath),
-                'mime_type' => $mimeType,
+                'path' => '/uploads'.str_replace($uploadDir, '', $dir).'/',
+                'mime_type' => 'image/jpeg',
                 'byte_size' => filesize($thumbPath),
                 'checksum' => hash_file('sha256', $thumbPath),
                 'checksum_type' => 'sha256',
