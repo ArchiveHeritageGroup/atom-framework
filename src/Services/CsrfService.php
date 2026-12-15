@@ -308,7 +308,13 @@ class CsrfService
             // is no one's form (a signed-in user always sends a session cookie),
             // it is a scanner, and the admin banner filled with them ("N open
             // system errors" every night). The error_log() line above stays.
-            $scanner = 'enforce' === $mode && empty($_COOKIE);
+            //
+            // Nor when the request does not name this site as the page it came from:
+            // every real form sends Origin or Referer with our host, so a POST
+            // without one is a probe (PSIS, Dec 2026: bots fetch a page for a
+            // cookie, then POST /heritage with neither header). A broken form of
+            // ours still sends the header and so is still listed.
+            $scanner = 'enforce' === $mode && (empty($_COOKIE) || !self::isSameOrigin());
             try {
                 $scanner || \AtomFramework\Services\ErrorLogWriter::record([
                     'level' => 'warning',
