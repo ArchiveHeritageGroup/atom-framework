@@ -494,3 +494,18 @@ CREATE TABLE IF NOT EXISTS ahg_password_reset (
     UNIQUE KEY uniq_token_hash (token_hash),
     CONSTRAINT fk_ahg_password_reset_user FOREIGN KEY (user_id) REFERENCES user (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ahg_dropdown_column_map: which table column takes its values from which
+-- ahg_dropdown list (read by DropdownService). It existed only as the migration
+-- 2026_03_08_dropdown_column_map.sql, which a new installation never runs, so
+-- ahgLibraryPlugin's install stopped at its column mappings on a new site.
+CREATE TABLE IF NOT EXISTS ahg_dropdown_column_map (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    table_name VARCHAR(100) NOT NULL,
+    column_name VARCHAR(100) NOT NULL,
+    taxonomy VARCHAR(100) NOT NULL COMMENT 'FK to ahg_dropdown.taxonomy',
+    is_strict TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1=only dropdown values allowed, 0=freetext also allowed',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_table_column (table_name, column_name),
+    KEY idx_taxonomy (taxonomy)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

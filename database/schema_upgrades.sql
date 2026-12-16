@@ -17,7 +17,13 @@ BEGIN
     FROM information_schema.columns
     WHERE table_schema = @db AND table_name = tbl AND column_name = col;
 
-    IF @exists = 0 THEN
+    -- On a new site the table may not exist yet (its plugin installs later and
+    -- creates it with the column): nothing to upgrade then.
+    SELECT COUNT(*) INTO @tbl_exists
+    FROM information_schema.tables
+    WHERE table_schema = @db AND table_name = tbl;
+
+    IF @tbl_exists = 1 AND @exists = 0 THEN
         SET @sql = CONCAT('ALTER TABLE `', tbl, '` ADD COLUMN `', col, '` ', col_def);
         PREPARE stmt FROM @sql;
         EXECUTE stmt;
@@ -35,8 +41,9 @@ SET @db = DATABASE();
 SELECT COUNT(*) INTO @idx_exists
 FROM information_schema.statistics
 WHERE table_schema = @db AND table_name = 'ahg_dropdown' AND index_name = 'idx_section';
+SELECT COUNT(*) INTO @tbl_exists FROM information_schema.tables WHERE table_schema = @db AND table_name = 'ahg_dropdown';
 
-SET @sql = IF(@idx_exists = 0,
+SET @sql = IF(@idx_exists = 0 AND @tbl_exists = 1,
     'ALTER TABLE `ahg_dropdown` ADD INDEX `idx_section` (`taxonomy_section`)',
     'SELECT 1');
 PREPARE stmt FROM @sql;
@@ -55,8 +62,9 @@ SET @db = DATABASE();
 SELECT COUNT(*) INTO @idx_exists
 FROM information_schema.statistics
 WHERE table_schema = @db AND table_name = 'ahg_error_log' AND index_name = 'idx_signature';
+SELECT COUNT(*) INTO @tbl_exists FROM information_schema.tables WHERE table_schema = @db AND table_name = 'ahg_error_log';
 
-SET @sql = IF(@idx_exists = 0,
+SET @sql = IF(@idx_exists = 0 AND @tbl_exists = 1,
     'ALTER TABLE `ahg_error_log` ADD INDEX `idx_signature` (`signature`, `id`)',
     'SELECT 1');
 PREPARE stmt FROM @sql;

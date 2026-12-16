@@ -64,21 +64,27 @@ class MigrationHandler
 
         foreach ($files as $file) {
             $className = $this->getClassNameFromFile($file);
-            
-            if (!$className) {
-                $results['skipped'][] = basename($file) . ' (no class found)';
-                continue;
-            }
-
-            require_once $file;
-
-            if (!class_exists($className)) {
-                $results['skipped'][] = basename($file) . " (class {$className} not found)";
-                continue;
-            }
 
             try {
-                $migration = new $className();
+                if ($className) {
+                    require_once $file;
+
+                    if (!class_exists($className)) {
+                        $results['skipped'][] = basename($file) . " (class {$className} not found)";
+                        continue;
+                    }
+
+                    $migration = new $className();
+                } else {
+                    // A migration written as "return new class { ... }" has no class
+                    // name to find; the object is what the file returns.
+                    $migration = require $file;
+                }
+
+                if (!is_object($migration)) {
+                    $results['skipped'][] = basename($file) . ' (no migration found)';
+                    continue;
+                }
                 
                 if (method_exists($migration, 'up')) {
                     $migration->up();
@@ -109,13 +115,75 @@ class MigrationHandler
         }
 
         $sql = file_get_contents($sqlPath);
-        
+
         try {
-            DB::unprepared($sql);
+            foreach ($this->splitDelimiterBlocks($sql) as $chunk) {
+                DB::unprepared($chunk);
+            }
+
             return true;
         } catch (\Exception $e) {
             throw new \RuntimeException("SQL execution failed: " . $e->getMessage());
         }
+    }
+
+    /**
+     * Split SQL at DELIMITER directives, which only the mysql command-line client
+     * understands. Text outside a DELIMITER block stays one multi-statement chunk,
+     * as before; inside a block each statement ends at the custom delimiter and is
+     * sent on its own. Without this, an install.sql holding a stored procedure
+     * failed with error 1064 at the procedure and stopped there.
+     *
+     * @return string[]
+     */
+    public function splitDelimiterBlocks(string $sql): array
+    {
+        if (!preg_match('/^\s*DELIMITER\s+\S+/mi', $sql)) {
+            return [$sql];
+        }
+
+        $chunks = [];
+        $buffer = '';
+        $delimiter = ';';
+
+        foreach (preg_split('/\R/', $sql) as $line) {
+            if (preg_match('/^\s*DELIMITER\s+(\S+)\s*$/i', $line, $m)) {
+                if ('' !== trim($buffer)) {
+                    $chunks[] = $buffer;
+                }
+                $buffer = '';
+                $delimiter = $m[1];
+
+                continue;
+            }
+
+            if (';' === $delimiter) {
+                $buffer .= $line."\n";
+
+                continue;
+            }
+
+            // Inside a block: a statement ends where the line ends with the delimiter.
+            $trimmed = rtrim($line);
+            if (str_ends_with($trimmed, $delimiter)) {
+                $buffer .= substr($trimmed, 0, -strlen($delimiter))."\n";
+                if ('' !== trim($buffer)) {
+                    $chunks[] = $buffer;
+                }
+                $buffer = '';
+            } else {
+                $buffer .= $line."\n";
+            }
+        }
+
+        if ('' !== trim($buffer)) {
+            $chunks[] = $buffer;
+        }
+
+        // A chunk of comments only would be an empty query.
+        return array_values(array_filter($chunks, function ($c) {
+            return '' !== trim(preg_replace('/^\s*--.*$/m', '', $c));
+        }));
     }
 
     /**
@@ -170,7 +238,7 @@ class MigrationHandler
     {
         $content = file_get_contents($file);
         
-        if (preg_match('/class\s+(\w+)/', $content, $matches)) {
+        if (preg_match('/^\s*(?:final\s+|abstract\s+)?class\s+(\w+)/m', $content, $matches)) {
             return $matches[1];
         }
 

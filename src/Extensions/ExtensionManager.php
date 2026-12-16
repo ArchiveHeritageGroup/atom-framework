@@ -1344,6 +1344,10 @@ class ExtensionManager implements ExtensionManagerContract
      */
     protected function declaredDefault(string $definition): ?string
     {
+        // Drop the COMMENT text first: a comment such as 'Default set to harvest'
+        // was read as DEFAULT set and produced invalid ALTER statements.
+        $definition = preg_replace("/\\bCOMMENT\\s+'(?:[^'\\\\]|''|\\\\.)*'/i", '', $definition);
+
         if (!preg_match("/\\bDEFAULT\\s+('(?:[^']|'')*'|[^\\s,]+)/i", $definition, $match)) {
             return null;
         }

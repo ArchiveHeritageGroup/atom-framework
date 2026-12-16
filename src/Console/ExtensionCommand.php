@@ -253,6 +253,24 @@ class ExtensionCommand
             }
         }
 
+        // Install declared dependencies first: a plugin's schema may seed rows into
+        // a dependency's tables (researcher and authority resolution seed workflows),
+        // and those tables do not exist until the dependency is installed.
+        static $installing = [];
+        $installing[$name] = true;
+        foreach ($this->manager->getDependencies($name) as $dependency) {
+            if (isset($installing[$dependency]) || $this->manager->isInstalled($dependency)) {
+                continue;
+            }
+            $this->info("→ Installing dependency {$dependency} first");
+            $depArgs = array_merge([$dependency], array_values(array_diff(array_slice($args, 1), ['--no-enable'])));
+            if (0 !== $this->install($depArgs)) {
+                $this->error("Dependency {$dependency} did not install; {$name} was not installed.");
+
+                return 1;
+            }
+        }
+
         // Check for migrations/tables
         $hasMigrations = $this->migrationHandler->hasMigrations($name);
         $hasSql = $this->migrationHandler->hasSqlFile($name);
@@ -310,6 +328,19 @@ class ExtensionCommand
                 $this->line('');
                 $this->info("→ Creating database tables...");
 
+                // install.sql is the schema; database/migrations holds later fix-ups
+                // that assume it has run. Running only the migrations when both
+                // exist left ahgHeritageAccountingPlugin with none of its tables.
+                if ($hasSql) {
+                    try {
+                        $this->migrationHandler->runSqlFile($name);
+                        $this->success("  Tables created from SQL file");
+                    } catch (\Exception $e) {
+                        $this->error("  " . $e->getMessage());
+                        return 1;
+                    }
+                }
+
                 if ($hasMigrations) {
                     $results = $this->migrationHandler->runMigrations($name);
 
@@ -321,14 +352,6 @@ class ExtensionCommand
                     }
                     foreach ($results['failed'] as $error) {
                         $this->error("  {$error}");
-                    }
-                } elseif ($hasSql) {
-                    try {
-                        $this->migrationHandler->runSqlFile($name);
-                        $this->success("  Tables created from SQL file");
-                    } catch (\Exception $e) {
-                        $this->error("  " . $e->getMessage());
-                        return 1;
                     }
                 }
             } else {
