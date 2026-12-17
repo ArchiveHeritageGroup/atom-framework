@@ -113,6 +113,12 @@ class PageIndexService
      */
     public function buildTree(int $objectId, string $objectType, string $culture = 'en'): array
     {
+        // Records excluded from AI processing (catalogue#334) are not sent to the model.
+        if (\AtomFramework\Services\AI\AiExclusionService::isExcluded($objectId)) {
+            return ['success' => false, 'tree_id' => null, 'tree' => null, 'node_count' => 0, 'model' => '',
+                'error' => 'This record is excluded from AI processing'];
+        }
+
         // Upsert the row with status=building
         $existingId = DB::table('ahg_pageindex_tree')
             ->where('object_id', $objectId)
@@ -247,6 +253,11 @@ class PageIndexService
                 'error' => 'Tree not found or not ready',
             ];
         }
+        // Excluded from AI processing since the tree was built (catalogue#334).
+        if (\AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $row->object_id)) {
+            return ['success' => false, 'matches' => [], 'reasoning' => '', 'tree_path' => [], 'model' => '',
+                'error' => 'This record is excluded from AI processing'];
+        }
 
         $tree = json_decode($row->tree_json, true);
         if (!$tree) {
@@ -311,6 +322,9 @@ class PageIndexService
         $trees = $treeQuery->orderByDesc('indexed_at')
             ->limit($limit)
             ->get();
+        // Records excluded from AI processing (catalogue#334) are not queried.
+        $ok = array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds($trees->pluck('object_id')->map(fn ($i) => (int) $i)->all()));
+        $trees = $trees->filter(fn ($t) => isset($ok[(int) $t->object_id]));
 
         $allResults = [];
         $totalMatches = 0;
