@@ -159,6 +159,14 @@ EOF;
         foreach ($object->digitalObjectsRelatedByobjectId as $do) {
             if (!$mediaType || ($mediaType && $do->mediaTypeId == $this->validMediaTypes[$mediaType])) {
                 if (!$this->hasOption('dry-run')) {
+                    // #233: with the trash on, the files move there first; the
+                    // base delete then finds no file to unlink.
+                    if (\AtomExtensions\Services\DigitalObjectTrashService::enabled()
+                        && null === \AtomExtensions\Services\DigitalObjectTrashService::put((int) $do->id, \sfConfig::get('sf_upload_dir'))) {
+                        $this->error('Not deleted (could not move its files to the trash): digital object '.$do->id);
+
+                        return false;
+                    }
                     $do->delete();
                 }
 

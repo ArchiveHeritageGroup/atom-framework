@@ -79,7 +79,9 @@ class DigitalObjectService
                 if (!($options['replace'] ?? false)) {
                     return $this->error('Object already has a digital object. Use replace option to overwrite.');
                 }
-                $this->deleteDigitalObject($existingDO->id);
+                if (!$this->deleteDigitalObject($existingDO->id)) {
+                    return $this->error('The existing digital object could not be replaced (its files could not be moved to the trash)');
+                }
             }
 
             if ($file instanceof UploadedFile) {
@@ -153,7 +155,9 @@ class DigitalObjectService
                 if (!($options['replace'] ?? false)) {
                     return $this->error('Object already has a digital object');
                 }
-                $this->deleteDigitalObject($existingDO->id);
+                if (!$this->deleteDigitalObject($existingDO->id)) {
+                    return $this->error('The existing digital object could not be replaced (its files could not be moved to the trash)');
+                }
             }
 
             $tempFile = tempnam(sys_get_temp_dir(), 'atom_import_');
@@ -1257,6 +1261,13 @@ class DigitalObjectService
         try {
             $do = $this->getDigitalObjectById($id);
             if (!$do) {
+                return false;
+            }
+
+            // #233: with the trash on, the files go there first (a replaced
+            // file can be restored); refuse when they cannot be moved.
+            if (\AtomExtensions\Services\DigitalObjectTrashService::enabled()
+                && null === \AtomExtensions\Services\DigitalObjectTrashService::put($id, $this->uploadDir)) {
                 return false;
             }
 
