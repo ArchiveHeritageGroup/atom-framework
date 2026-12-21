@@ -1,30 +1,35 @@
 #!/bin/bash
-# Install and switch on every AHG plugin, then check each plugin's declared tables exist.
+# Install and switch on every AHG plugin, then check that every table named in any of our SQL files exists.
 # For a THROWAWAY site only (it installs everything): run it on a new AtoM after bin/install,
 # twice - the second run proves the installers are safe to re-run.
 #   sudo bash bin/check-plugin-installs [output folder]
-# Exit 1 if any plugin fails to install or enable, or a declared table is missing.
+# Exit 1 if any plugin fails to install or enable, or a table is missing. Tables in update
+# files (migrations) count too: one that is not also in an install.sql never reaches a new site.
 set -uo pipefail
 F=$(cd "$(dirname "$0")/.." && pwd); R=$(dirname "$F"); P=$R/atom-ahg-plugins
 OUT=${1:-/tmp/plugin-installs-$(date +%Y%m%d-%H%M%S)}; mkdir -p "$OUT"
 DB=$(php -r '$c = require $argv[1]; preg_match("/dbname=([^;]+)/", $c["all"]["propel"]["param"]["dsn"], $m); echo $m[1];' "$R/config/config.php")
 q() { mysql -N "$DB" -e "$1"; }
 [ -d "$P" ] || { echo "No plugins at $P"; exit 1; }
+# Tables created in the given SQL files (with -- comments removed) that the database does not have.
+missing() {
+  local t
+  for t in $(cat /dev/null "$@" | sed 's/--.*$//' | grep -ioP 'create\s+table\s+(if\s+not\s+exists\s+)?`?\K[a-z0-9_]+' | sort -u); do
+    [ "$(q "select count(*) from information_schema.tables where table_schema=database() and table_name='$t'")" = 1 ] || printf ' %s' "$t"
+  done
+}
 bad=0
 for d in "$P"/ahg*Plugin; do
   p=$(basename "$d")
   sudo -u www-data php -d memory_limit=-1 "$F/bin/atom" extension:install "$p" > "$OUT/$p.log" 2>&1; ri=$?
   sudo -u www-data php -d memory_limit=-1 "$F/bin/atom" extension:enable "$p" >> "$OUT/$p.log" 2>&1; re=$?
-  miss=""
-  if [ -f "$d/database/install.sql" ]; then
-    # Table names from CREATE TABLE statements, with -- comments removed first.
-    for t in $(sed 's/--.*$//' "$d/database/install.sql" | grep -ioP 'create\s+table\s+(if\s+not\s+exists\s+)?`?\K[a-z0-9_]+' | sort -u); do
-      [ "$(q "select count(*) from information_schema.tables where table_schema=database() and table_name='$t'")" = 1 ] || miss="$miss $t"
-    done
-  fi
+  miss=""; [ ! -d "$d/database" ] || miss=$(missing $(find "$d/database" -name '*.sql'))
   en=$(q "select is_enabled from atom_plugin where name='$p'")
   state=OK; { [ $ri != 0 ] || [ $re != 0 ] || [ "$en" != 1 ] || [ -n "$miss" ]; } && { state=FAIL; bad=1; }
   printf '%s\t%s\tinstall=%s enable=%s enabled=%s\tmissing:%s\n' "$state" "$p" "$ri" "$re" "${en:-none}" "${miss:- none}" | tee -a "$OUT/summary.tsv"
 done
+# Last: some of these tables are made by a plugin (the heritage tables by ahgHeritagePlugin).
+miss=$(missing $(find "$F/database" -name '*.sql')); state=OK; [ -z "$miss" ] || { state=FAIL; bad=1; }
+printf '%s\tatom-framework\tmissing:%s\n' "$state" "${miss:- none}" | tee -a "$OUT/summary.tsv"
 echo "tables: $(q "select count(*) from information_schema.tables where table_schema=database()")  logs: $OUT"
 exit $bad
