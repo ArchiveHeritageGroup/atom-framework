@@ -23,6 +23,7 @@ using Blender rendering. Processes all 3D objects missing derivatives by default
   <bold>php bin/atom 3d:derivatives --id=1406</bold>   Process specific digital object
   <bold>php bin/atom 3d:derivatives --dry-run</bold>   List objects without processing
   <bold>php bin/atom 3d:derivatives --force</bold>     Re-generate even if derivatives exist
+  <bold>php bin/atom 3d:derivatives --created-within=60</bold>  Only files uploaded in the last hour (cron every 10 minutes)
 EOF;
 
     protected function configure(): void
@@ -31,6 +32,7 @@ EOF;
         $this->addOption('slug', null, 'Process by information object slug');
         $this->addOption('force', 'f', 'Re-generate derivatives even if they exist');
         $this->addOption('dry-run', null, 'List 3D objects without processing');
+        $this->addOption('created-within', null, 'Only 3D files uploaded in the last N minutes (for a frequent cron; a file that fails is not retried forever)');
     }
 
     protected function handle(): int
@@ -54,7 +56,7 @@ EOF;
             return $this->processSingle($service, (int) $id, $force, $dryRun);
         }
 
-        return $this->processAll($service, $force, $dryRun);
+        return $this->processAll($service, $force, $dryRun, max(0, (int) $this->option('created-within')));
     }
 
     private function processSingle(ThreeDThumbnailService $service, int $id, bool $force, bool $dryRun): int
@@ -111,7 +113,7 @@ EOF;
         return null;
     }
 
-    private function processAll(ThreeDThumbnailService $service, bool $force, bool $dryRun): int
+    private function processAll(ThreeDThumbnailService $service, bool $force, bool $dryRun, int $within = 0): int
     {
         $extensions = ['glb', 'gltf', 'obj', 'stl', 'fbx', 'ply', 'dae'];
 
@@ -126,6 +128,11 @@ EOF;
                 }
             })
             ->select('do.id', 'do.name', 'do.mime_type', 'do.path');
+
+        if ($within > 0) {
+            $query->join('object as o', 'o.id', '=', 'do.id')
+                ->where('o.created_at', '>=', date('Y-m-d H:i:s', time() - 60 * $within));
+        }
 
         if (!$force) {
             $query->leftJoin('digital_object as deriv', 'deriv.parent_id', '=', 'do.id')

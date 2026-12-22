@@ -322,6 +322,36 @@ class AiGatewayClient
         ];
     }
 
+    /**
+     * Speech for a text (POST /ai/v1/tts, the gateway's neural voice). Returns the
+     * audio bytes (WAV), or null when there is no key, the gateway fails or the
+     * answer is not audio, so the caller can fall back to the browser's voice.
+     */
+    public function tts(string $text, ?string $voice = null, int $timeout = 60): ?string
+    {
+        $text = mb_substr(trim($text), 0, 2000);
+        if ($text === '' || !$this->isConfigured()) {
+            return null;
+        }
+        try {
+            $res = HttpClientService::post(
+                $this->baseUrl . '/tts',
+                json_encode(array_filter(['text' => $text, 'voice' => $voice], static fn ($v) => null !== $v && '' !== $v)),
+                $this->authHeaders(['Content-Type' => 'application/json']),
+                ['timeout' => $timeout, 'trustedHost' => $this->trustedHost()]
+            );
+        } catch (\Throwable $e) {
+            return null;
+        }
+        $body = (string) ($res['body'] ?? '');
+        // 44 bytes is a bare WAV header; a JSON error body does not start with RIFF.
+        if (200 !== ($res['status'] ?? 0) || strlen($body) <= 44 || 0 !== strncmp($body, 'RIFF', 4)) {
+            return null;
+        }
+
+        return $body;
+    }
+
     // =========================================================================
     // Worker routes (translation) - gateway /ai/v1/* with the same X-API-Key
     // =========================================================================
