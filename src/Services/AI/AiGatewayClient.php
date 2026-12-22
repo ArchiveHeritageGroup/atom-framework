@@ -102,7 +102,104 @@ class AiGatewayClient
             }
         }
 
+        // The AI Services settings page (ahg_ner_settings: api_url, api_key) is
+        // where most sites entered their gateway URL and key, so it is the last
+        // fallback for both (#242). Without it, moving the NER, summary and HTR
+        // calls onto this client would have broken every such site.
+        if (empty($config['api_key']) || empty($config['base_url'])) {
+            try {
+                $ner = DB::table('ahg_ner_settings')->whereIn('setting_key', ['api_url', 'api_key'])->pluck('setting_value', 'setting_key')->all();
+                if (empty($config['api_key']) && !empty($ner['api_key'])) {
+                    $config['api_key'] = $ner['api_key'];
+                }
+                if (empty($config['base_url']) && !empty($ner['api_url'])) {
+                    $config['base_url'] = $ner['api_url'];
+                }
+            } catch (\Throwable $e) {
+                // no AI Services settings on this site
+            }
+        }
+
         return new self($config);
+    }
+
+    /**
+     * Call one of the gateway's own AI services (#242): /ner/extract,
+     * /summarize, /htr, /translate and the like. POSTs $body as JSON, or GETs
+     * when $body is null. Never throws.
+     *
+     * @return array{status:int, data:?array, error:?string}
+     */
+    public function service(string $path, ?array $body = null, ?int $timeout = null): array
+    {
+        if (!$this->isConfigured()) {
+            return ['status' => 0, 'data' => null, 'error' => 'AI gateway API key not configured'];
+        }
+        $timeout = $timeout ?: $this->timeout;
+        try {
+            $url = $this->baseUrl.'/'.ltrim($path, '/');
+            $opts = ['timeout' => $timeout, 'trustedHost' => $this->trustedHost()];
+            $res = null === $body
+                ? HttpClientService::get($url, $this->authHeaders(), $opts)
+                : HttpClientService::post($url, json_encode($body), $this->authHeaders(['Content-Type' => 'application/json']), $opts);
+        } catch (\Throwable $e) {
+            return ['status' => 0, 'data' => null, 'error' => 'AI gateway request failed: '.$e->getMessage()];
+        }
+
+        return $this->serviceResult((int) ($res['status'] ?? 0), (string) ($res['body'] ?? ''), (string) ($res['error'] ?? ''));
+    }
+
+    /**
+     * Upload a file to a gateway AI service as multipart form data (#242), e.g.
+     * /ner/extract-pdf. Only to this client's own base URL. Never throws.
+     *
+     * @param array<string,scalar> $fields extra form fields
+     *
+     * @return array{status:int, data:?array, error:?string}
+     */
+    public function serviceFile(string $path, string $filePath, string $field = 'file', array $fields = [], ?int $timeout = null): array
+    {
+        if (!$this->isConfigured()) {
+            return ['status' => 0, 'data' => null, 'error' => 'AI gateway API key not configured'];
+        }
+        if (!is_file($filePath) || !is_readable($filePath)) {
+            return ['status' => 0, 'data' => null, 'error' => 'File not readable'];
+        }
+        $ch = curl_init($this->baseUrl.'/'.ltrim($path, '/'));
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => [$field => new \CURLFile($filePath, function_exists('mime_content_type') ? (string) mime_content_type($filePath) : '', basename($filePath))] + $fields,
+            CURLOPT_HTTPHEADER => ['X-API-Key: '.$this->apiKey],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => $timeout ?: $this->timeout,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+        ]);
+        $body = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $error = curl_error($ch);
+        curl_close($ch);
+
+        return $this->serviceResult($status, false === $body ? '' : (string) $body, $error);
+    }
+
+    /** @return array{status:int, data:?array, error:?string} */
+    private function serviceResult(int $status, string $body, string $transportError): array
+    {
+        if ('' !== $transportError && 0 === $status) {
+            return ['status' => 0, 'data' => null, 'error' => 'AI gateway request failed: '.$transportError];
+        }
+        $data = '' === $body ? null : json_decode($body, true);
+        $data = is_array($data) ? $data : null;
+        if (200 !== $status) {
+            return ['status' => $status, 'data' => $data, 'error' => 'AI gateway returned HTTP '.$status];
+        }
+        if (null === $data) {
+            return ['status' => $status, 'data' => null, 'error' => 'AI gateway returned an invalid response'];
+        }
+
+        return ['status' => $status, 'data' => $data, 'error' => null];
     }
 
     /**
