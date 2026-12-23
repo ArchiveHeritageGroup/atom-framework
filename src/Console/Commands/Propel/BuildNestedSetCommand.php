@@ -23,6 +23,9 @@ EOF;
     private array $children;
     private $conn;
     private bool $doIndex = false;
+    /** Nodes waiting to be written; flushed in batches (upstream artefactual/atom#2273). */
+    private array $pendingUpdates = [];
+    private int $batchSize = 64;
 
     protected function configure(): void
     {
@@ -68,11 +71,7 @@ EOF;
             $this->children = [];
 
             foreach ($this->conn->query($sql, \PDO::FETCH_ASSOC) as $item) {
-                if (isset($this->children[$item['parent_id']])) {
-                    array_push($this->children[$item['parent_id']], $item['id']);
-                } else {
-                    $this->children[$item['parent_id']] = [$item['id']];
-                }
+                $this->children[$item['parent_id']][] = $item['id'];
             }
 
             $rootNode = [
@@ -82,7 +81,9 @@ EOF;
             ];
 
             try {
+                $this->pendingUpdates = [];
                 $this->recursivelyUpdateTree($rootNode, $classname);
+                $this->flushUpdates($classname);
             } catch (\PDOException $e) {
                 $this->conn->rollback();
                 throw new \RuntimeException($e->getMessage());
@@ -123,12 +124,10 @@ EOF;
 
         $node['rgt'] = $node['lft'] + $width - 1;
 
-        $sql = 'UPDATE ' . $classname::TABLE_NAME;
-        $sql .= ' SET lft = ' . $node['lft'];
-        $sql .= ', rgt = ' . $node['rgt'];
-        $sql .= ' WHERE id = ' . $node['id'] . ';';
-
-        $this->conn->exec($sql);
+        $this->pendingUpdates[] = $node;
+        if (count($this->pendingUpdates) >= $this->batchSize) {
+            $this->flushUpdates($classname);
+        }
 
         if ($this->doIndex) {
             if ($node['id'] != $classname::ROOT_ID) {
@@ -137,6 +136,25 @@ EOF;
         }
 
         return $width;
+    }
+
+    /** Write the pending lft/rgt values in one UPDATE (ids come from the database, values from here). */
+    private function flushUpdates(string $classname): void
+    {
+        if (!$this->pendingUpdates) {
+            return;
+        }
+        $lft = $rgt = $ids = [];
+        foreach ($this->pendingUpdates as $node) {
+            $lft[] = sprintf('WHEN %d THEN %d', $node['id'], $node['lft']);
+            $rgt[] = sprintf('WHEN %d THEN %d', $node['id'], $node['rgt']);
+            $ids[] = (int) $node['id'];
+        }
+        $this->conn->exec(sprintf(
+            'UPDATE %s SET lft = CASE id %s END, rgt = CASE id %s END WHERE id IN (%s)',
+            $classname::TABLE_NAME, implode(' ', $lft), implode(' ', $rgt), implode(',', $ids)
+        ));
+        $this->pendingUpdates = [];
     }
 
     private function reindexLft(string $classname, int $id, int $lft): void
