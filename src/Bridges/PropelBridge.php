@@ -120,6 +120,22 @@ class PropelBridge
             require_once $aliasFile;
         }
 
+        // 12. Command line only: give the command a symfony context and AtoM's
+        //     settings. Seventeen bin/atom commands ask for
+        //     sfProjectConfiguration::getActive() and fourteen use the search
+        //     index, which needs sfContext and the settings; nothing created
+        //     either, so they all stopped at "There is no active configuration"
+        //     (search:status, jobs:list, propel:build-nested-set and others,
+        //     found 23 Dec 2026). A web request already has its context, and
+        //     the framework outside an AtoM tree has no ProjectConfiguration
+        //     class (BaseCommand loads it), so both skip this.
+        if ('cli' === PHP_SAPI && class_exists('ProjectConfiguration', false) && !\sfContext::hasInstance()) {
+            \sfContext::createInstance(\sfProjectConfiguration::hasActive()
+                ? \sfProjectConfiguration::getActive()
+                : \ProjectConfiguration::getApplicationConfiguration('qubit', 'cli', false));
+            \sfConfig::add(\QubitSetting::getSettingsArray());
+        }
+
         self::$initialized = true;
     }
 
