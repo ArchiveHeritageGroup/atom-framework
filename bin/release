@@ -28,6 +28,10 @@ done
 G=/usr/share/nginx/workbench/bin/release-freeze-check
 if [ -x "$G" ]; then "$G" psis "$TYPE" "$MSG" || exit 1; fi
 
+# CI gate (23 December 2026): stop when the last release is not green on GitHub. Runs before anything changes.
+C="$(cd "$(dirname "$0")/.." && pwd)/bin/release-ci-check"
+if [ -x "$C" ]; then "$C" "$(cd "$(dirname "$0")/.." && pwd)" || exit 1; else echo "NOTE: CI check not found at $C - not run."; fi
+
 cd "$(dirname "$0")/.."
 FRAMEWORK_PATH="$(pwd)"
 REPO="ArchiveHeritageGroup/atom-extensions-catalog"

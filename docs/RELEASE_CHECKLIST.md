@@ -67,6 +67,10 @@ git commit -m "Description of changes"
 
 `bin/release` in the framework and plugins repositories calls `/usr/share/nginx/workbench/bin/release-freeze-check` before it changes anything. While `psis` is listed in `/var/lib/workbench/release-freeze`, it refuses every `minor` and `major` release, and any patch whose message starts with `feat`, `feature` or `new feature`. Only defect, security, hardening and conformance work may be released, as a patch. The check reads the message only, so a feature labelled as a fix is not caught. Only Dr Johan Pieterse lifts the freeze.
 
+### CI Gate
+
+`bin/release` in the framework, plugins and catalogue repositories then calls `atom-framework/bin/release-ci-check` before it changes anything. It reads the GitHub Actions runs for the commit of the latest tag, the release this one follows, and refuses when a workflow's latest run failed or was cancelled, or when a required workflow never ran (plugins: Tests and Security; framework: Tests; catalogue: docs). Runs still in progress, or GitHub being unreachable, give a warning and the release goes on. On a refusal it asks "Release anyway?" when a terminal is attached; without one it stops unless `RELEASE_IGNORE_CI=1` is set. A release made within a minute or two of the previous one in the same repository may be refused because that release's runs have not started yet: wait for them, or answer y.
+
 ### Release Steps
 - [ ] Version bumped via `./bin/release` (never manual push)
 - [ ] Git tag created automatically by release script

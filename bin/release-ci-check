@@ -1,0 +1,78 @@
+#!/bin/bash
+#===============================================================================
+# Release guard: is CI green on the last release?
+#===============================================================================
+# Called by bin/release in atom-framework, atom-ahg-plugins and
+# atom-extensions-catalog before anything changes. It looks at the GitHub
+# Actions runs for the commit of the latest tag (the release this one follows):
+#
+#   refuse  - a workflow's latest run failed or was cancelled, or a required
+#             workflow (e.g. Security for the plugins) never ran on it
+#   warn    - runs still in progress, no runs at all, or GitHub not reachable
+#   pass    - every workflow that ran is green and the required ones are there
+#
+# On refuse: asks "release anyway?" when a terminal is attached; without one it
+# stops unless RELEASE_IGNORE_CI=1 is set. Exit 0 = go on, 1 = stop.
+#
+# Usage: bin/release-ci-check [repo root]      (default: current directory)
+#        RELEASE_CI_SHA=<commit> bin/release-ci-check   (check another commit; for testing)
+#
+# ponytail: required workflows are listed per repository below; a renamed or
+# new workflow has to be added here by hand.
+set -uo pipefail
+ROOT="${1:-.}"
+cd "$ROOT" 2>/dev/null || { echo "CI check: cannot open $ROOT - not checked."; exit 0; }
+say() { printf '%s\n' "CI check: $*"; }
+
+URL=$(git remote get-url origin 2>/dev/null)
+REPO=$(printf '%s' "$URL" | sed -E 's#^(https://github.com/|git@github.com:)##; s#\.git$##')
+case "$REPO" in
+  */atom-ahg-plugins) REQUIRED="Tests Security" ;;
+  */atom-framework) REQUIRED="Tests" ;;
+  */atom-extensions-catalog) REQUIRED="docs" ;;
+  */*) REQUIRED="" ;;
+  *) say "origin is not a GitHub repository ($URL) - not checked."; exit 0 ;;
+esac
+
+TAG=$(git describe --tags --abbrev=0 2>/dev/null) || { say "no earlier tag - not checked."; exit 0; }
+SHA=${RELEASE_CI_SHA:-$(git rev-parse "$TAG^{commit}")}
+command -v gh >/dev/null || { say "gh is not installed - CI on $TAG NOT checked."; exit 0; }
+
+# Newest first; keep the latest run of each workflow.
+RUNS=$(gh run list --repo "$REPO" --commit "$SHA" --limit 50 \
+        --json workflowName,status,conclusion,url \
+        -q '.[] | [.workflowName, .status, (.conclusion // ""), .url] | @tsv' 2>&1) \
+  || { say "could not ask GitHub ($(printf '%s' "$RUNS" | head -1)) - CI on $TAG NOT checked."; exit 0; }
+LATEST=$(printf '%s\n' "$RUNS" | awk -F'\t' 'NF && !seen[$1]++')
+
+problems=""; pending=""
+while IFS=$'\t' read -r name status conclusion url; do
+  [ -z "$name" ] && continue
+  case "$name" in "KM publish"*) continue ;; esac   # issue-close automation, not CI
+  if [ "$status" != completed ]; then pending+="  $name: $status"$'\n'
+  elif [ "$conclusion" != success ] && [ "$conclusion" != skipped ]; then problems+="  $name: $conclusion  $url"$'\n'
+  fi
+done <<< "$LATEST"
+for w in $REQUIRED; do
+  printf '%s\n' "$LATEST" | cut -f1 | grep -qxF "$w" || problems+="  $w: never ran on ${SHA:0:9}"$'\n'
+done
+
+if [ -z "$problems" ]; then
+  if [ -n "$pending" ]; then say "$TAG has runs still going (not finished, so not known to be green):"; printf '%s' "$pending"
+  elif [ -z "$LATEST" ]; then say "no CI runs found for $TAG (${SHA:0:9})."
+  else say "$TAG is green ($(printf '%s\n' "$LATEST" | grep -vc '^KM publish') workflows)."; fi
+  exit 0
+fi
+
+echo "================================================================"
+say "the last release, $TAG (${SHA:0:9}), is NOT green:"
+printf '%s' "$problems"; [ -n "$pending" ] && { echo "  still running:"; printf '%s' "$pending"; }
+echo "Releasing on top of it builds on a failure or an unchecked release. Fix it first, or say why not."
+echo "================================================================"
+if [ -n "${RELEASE_IGNORE_CI:-}" ]; then say "RELEASE_IGNORE_CI set - going on."; exit 0; fi
+if [ -r /dev/tty ] && [ -w /dev/tty ] && { : < /dev/tty; } 2>/dev/null; then
+  printf 'Release anyway? [y/N] ' > /dev/tty; read -r a < /dev/tty
+  case "$a" in y|Y) say "going on at your request."; exit 0 ;; esac
+fi
+say "release stopped. Override: RELEASE_IGNORE_CI=1"
+exit 1
