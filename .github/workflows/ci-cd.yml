@@ -2,10 +2,10 @@ name: AtoM AHG Framework CI/CD
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, next]
     tags: ['v*']
   pull_request:
-    branches: [main]
+    branches: [main, next]
   # Servers update from bin/release and git pull. The SSH deploy job was removed:
   # a GitHub-hosted runner cannot reach the 192.168.0.x hosts, and it failed
   # every release tag.
@@ -74,7 +74,8 @@ jobs:
     name: Build Packages
     runs-on: ubuntu-22.04
     needs: test
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    # Not for next pre-release tags (v3.0.0-next.N): nothing from next is published before the release.
+    if: github.ref == 'refs/heads/main' || (startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-next.'))
     steps:
       - uses: actions/checkout@v4
         with:
@@ -121,7 +122,8 @@ jobs:
     name: Build Docker
     runs-on: ubuntu-22.04
     needs: test
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    # Not for next pre-release tags (v3.0.0-next.N): nothing from next is published before the release.
+    if: github.ref == 'refs/heads/main' || (startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-next.'))
     permissions:
       contents: read
       packages: write

@@ -1,0 +1,56 @@
+#!/bin/bash
+#===============================================================================
+# Release guard: which line is this release on? (23 December 2026)
+#===============================================================================
+# Stable line and next model, approved by Dr Johan Pieterse on 23 December 2026:
+#   main  - the stable line that PSIS and the client sites run (freeze rules apply)
+#   next  - the development line for the next major (plugins 4.0.0, framework 3.0.0,
+#           catalogue 1.14.0, end March 2027); never released from a live site
+#
+# Called by bin/release in atom-framework, atom-ahg-plugins and atom-extensions-catalog
+# before anything changes.
+#
+#   bin/release-branch-check <repo root>                 prints the branch (main or next),
+#                                                         exit 1 = refused
+#   bin/release-branch-check <repo root> --next-version  prints the next pre-release
+#                                                         version, e.g. 4.0.0-next.3
+#
+# A release from next is refused when the checkout sits in an AtoM site (the parent
+# folder has AtoM's `symfony` script): that is a running site, and nothing from next
+# may reach one before the release. Release next from a worktree such as ~/wt/next-*.
+#
+# ponytail: the target version for next is listed per repository below; change it
+# when the next major after 4.0.0 / 3.0.0 / 1.14.0 opens.
+set -uo pipefail
+ROOT="${1:-.}"; MODE="${2:-}"
+cd "$ROOT" 2>/dev/null || { echo "RELEASE REFUSED: cannot open $ROOT"; exit 1; }
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "RELEASE REFUSED: $ROOT is not a git checkout"; exit 1; }
+BRANCH=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) || { echo "RELEASE REFUSED: HEAD is detached; check out main or next"; exit 1; }
+
+case "$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##')" in
+  */atom-ahg-plugins) TARGET=4.0.0 ;;
+  */atom-framework) TARGET=3.0.0 ;;
+  */atom-extensions-catalog) TARGET=1.14.0 ;;
+  *) TARGET="" ;;
+esac
+
+case "$BRANCH" in
+  main) ;;
+  next)
+    if [ -f "$ROOT/../symfony" ]; then
+      echo "RELEASE REFUSED: $ROOT is inside a running AtoM site ($(cd "$ROOT/.." && pwd))."
+      echo "Nothing from next goes to a site before the release. Release next from a worktree, e.g. ~/wt/next-*."
+      exit 1
+    fi
+    [ -n "$TARGET" ] || { echo "RELEASE REFUSED: no next target version for this repository"; exit 1; } ;;
+  *) echo "RELEASE REFUSED: on branch '$BRANCH'. Releases are made from main (stable line) or next (development line)."; exit 1 ;;
+esac
+
+if [ "$MODE" = --next-version ]; then
+  [ "$BRANCH" = next ] || { echo "RELEASE REFUSED: --next-version is for the next branch"; exit 1; }
+  git fetch -q --tags origin 2>/dev/null || true
+  N=$(git tag -l "v${TARGET}-next.*" | sed -E "s/^v${TARGET//./\\.}-next\.//" | grep -E '^[0-9]+$' | sort -n | tail -1)
+  echo "${TARGET}-next.$(( ${N:-0} + 1 ))"
+  exit 0
+fi
+echo "$BRANCH"

@@ -24,9 +24,13 @@ for arg in "$@"; do
     fi
 done
 
-# Feature freeze gate (Dr Johan Pieterse, 23 November 2026). Runs before anything changes.
+# Branch (23 December 2026): main is the stable line, next the development line for 3.0.0.
+# Refuses any other branch, and next from a running site. Runs before anything changes.
+BRANCH=$("$(cd "$(dirname "$0")/.." && pwd)/bin/release-branch-check" "$(cd "$(dirname "$0")/.." && pwd)") || { echo "$BRANCH"; exit 1; }
+
+# Feature freeze gate (Dr Johan Pieterse, 23 November 2026), told the branch. Runs before anything changes.
 G=/usr/share/nginx/workbench/bin/release-freeze-check
-if [ -x "$G" ]; then "$G" psis "$TYPE" "$MSG" || exit 1; fi
+if [ -x "$G" ]; then "$G" psis "$TYPE" "$MSG" "$BRANCH" || exit 1; fi
 
 # CI gate (23 December 2026): stop when the last release is not green on GitHub. Runs before anything changes.
 C="$(cd "$(dirname "$0")/.." && pwd)/bin/release-ci-check"
@@ -80,6 +84,8 @@ case $TYPE in
 esac
 
 NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
+# On next every release is a pre-release of the next major (3.0.0-next.N); the type is ignored.
+if [ "$BRANCH" = next ]; then NEW_VERSION=$(bin/release-branch-check . --next-version) || { echo "$NEW_VERSION"; exit 1; }; fi
 DATE=$(date +%Y-%m-%d)
 TAG="v${NEW_VERSION}"
 
@@ -133,7 +139,7 @@ echo -e "${BLUE}[2/4] Creating tag ${TAG}...${NC}"
 git tag -a "${TAG}" -m "${MSG}"
 
 echo -e "${BLUE}[3/4] Pushing to origin...${NC}"
-git push origin main
+git push origin "${BRANCH}"
 git push origin "${TAG}"
 
 #===============================================================================
@@ -174,7 +180,8 @@ bash bin/install
 \`\`\`
 "
 
-    gh release create "${TAG}" \
+    PRE=""; [ "$BRANCH" = next ] && PRE="--prerelease"
+    gh release create "${TAG}" ${PRE} \
         --repo "ArchiveHeritageGroup/atom-framework" \
         --title "AtoM AHG Framework ${TAG}" \
         --notes "${RELEASE_NOTES}" 2>/dev/null || echo "  Release may already exist"

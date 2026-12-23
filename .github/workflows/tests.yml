@@ -13,10 +13,10 @@ name: Tests
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, next]
     tags: ['v*']
   pull_request:
-    branches: [main]
+    branches: [main, next]
   workflow_dispatch:
 
 env:
