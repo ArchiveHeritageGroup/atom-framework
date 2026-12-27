@@ -225,9 +225,12 @@ else
 fi
 
 WATERMARK_DIR="${ATOM_ROOT}/images/watermarks"
-if [ -d "${FRAMEWORK_PATH}/dist/images/watermarks" ]; then
+# The images ship in ahgCorePlugin (the framework copy was removed in January 2026).
+WATERMARK_SRC="${AHG_PLUGINS}/ahgCorePlugin/web/images/watermarks"
+[ -d "$WATERMARK_SRC" ] || WATERMARK_SRC="${FRAMEWORK_PATH}/dist/images/watermarks"
+if [ -d "$WATERMARK_SRC" ]; then
     mkdir -p ${WATERMARK_DIR}
-    cp -f ${FRAMEWORK_PATH}/dist/images/watermarks/* ${WATERMARK_DIR}/ 2>/dev/null
+    cp -f "$WATERMARK_SRC"/* ${WATERMARK_DIR}/ 2>/dev/null
     chown -R www-data:www-data ${WATERMARK_DIR}
     echo -e "  ${GREEN}✓${NC} Copied watermark images"
 else

@@ -65,8 +65,8 @@ switch ($module) {
             $cmd = new \AtomFramework\Console\I18nExtractCommand(ATOM_ROOT);
             exit($cmd->run($remaining));
         }
-        echo "Usage: atom i18n:extract [--culture=af] [--plugin=ahgFooPlugin]\n";
-        exit(1);
+        // The other i18n commands (rectify, consolidate, diff, ...) are registry commands.
+        exit(runRegistryCommand($module, $command, $remaining));
 
     case 'plugins':
         require_once FRAMEWORK_ROOT . '/src/Config/PluginLoader.php';
@@ -137,23 +137,31 @@ switch ($module) {
         exit(runFullUpdate($remaining));
 
     default:
-        // Try auto-discovered commands via CommandRegistry
-        $fullCommand = $module . ':' . $command;
-        require_once FRAMEWORK_ROOT . '/src/Console/BaseCommand.php';
-        require_once FRAMEWORK_ROOT . '/src/Console/CommandRegistry.php';
-        $registry = new \AtomFramework\Console\CommandRegistry(ATOM_ROOT);
-        $registry->discover();
+        exit(runRegistryCommand($module, $command, $remaining));
+}
 
-        if ($registry->has($fullCommand)) {
-            $cmd = $registry->get($fullCommand, $remaining);
-            if ($cmd) {
-                exit($cmd->run());
-            }
+/**
+ * Run an auto-discovered command (CommandRegistry), or show help for an unknown one.
+ */
+function runRegistryCommand(string $module, string $command, array $remaining): int
+{
+    $fullCommand = $module . ':' . $command;
+    require_once FRAMEWORK_ROOT . '/src/Console/BaseCommand.php';
+    require_once FRAMEWORK_ROOT . '/src/Console/CommandRegistry.php';
+    $registry = new \AtomFramework\Console\CommandRegistry(ATOM_ROOT);
+    $registry->discover();
+
+    if ($registry->has($fullCommand)) {
+        $cmd = $registry->get($fullCommand, $remaining);
+        if ($cmd) {
+            return (int) $cmd->run();
         }
+    }
 
-        echo "\033[31mUnknown command: {$module}" . ($command !== 'help' ? ":{$command}" : '') . "\033[0m\n";
-        showHelp($registry);
-        exit(1);
+    echo "\033[31mUnknown command: {$module}" . ($command !== 'help' ? ":{$command}" : '') . "\033[0m\n";
+    showHelp($registry);
+
+    return 1;
 }
 
 /**
