@@ -52,6 +52,70 @@ class PasswordService
     }
 
     /**
+     * Hash a plaintext password in the format this site's base AtoM can verify.
+     * Every writer of user.password_hash / user.salt should call this, not hash().
+     *
+     * Where base QubitUser::checkCredentials verifies through this class (PSIS),
+     * this is hash(). Stock base only checks password_verify(sha1(salt.plaintext)),
+     * so there an empty-salt Argon2id hash signs in by form but fails base HTTP
+     * basic auth (SWORD, REST API) with 401 (27 Dec 2026). Stock sites get the
+     * legacy shape instead: a random salt and algo() over sha1(salt.plaintext),
+     * at least as strong as base's own setPassword() (Argon2i by default). A
+     * non-empty salt is verify()'s legacy branch, so form sign-in reads it too.
+     *
+     * @return array{password_hash: string, salt: string} ready to store on the user row
+     */
+    public static function hashForSite(string $plaintext): array
+    {
+        if (self::baseVerifiesNewScheme()) {
+            return self::hash($plaintext);
+        }
+        $salt = bin2hex(random_bytes(16));
+
+        return ['password_hash' => password_hash(sha1($salt . $plaintext), self::algo()), 'salt' => $salt];
+    }
+
+    /**
+     * Whether a sign-in should rewrite the stored hash: needsUpgrade(), and only
+     * where base can verify the result. On stock base a legacy hash is left
+     * alone, so base basic auth keeps working.
+     */
+    public static function shouldRehashOnLogin(string $hash, ?string $salt): bool
+    {
+        return self::baseVerifiesNewScheme() && self::needsUpgrade($hash, $salt);
+    }
+
+    /**
+     * Whether base QubitUser::checkCredentials verifies through this class, as
+     * the PSIS base patch does; stock AtoM does not. Same test as ahgCorePlugin's
+     * loginAction. ponytail: reads the method's source; if base ever moves the
+     * check elsewhere this says no and hashes stay in the legacy shape, which
+     * both form sign-in and base still verify.
+     */
+    public static function baseVerifiesNewScheme(): bool
+    {
+        static $result = null;
+        if (null !== $result) {
+            return $result;
+        }
+
+        try {
+            if (class_exists('QubitUser')) {
+                $file = (string) (new \ReflectionMethod('QubitUser', 'checkCredentials'))->getFileName();
+            } else {
+                $file = \AtomFramework\Helpers\PathResolver::getRootDir() . '/lib/model/QubitUser.php';
+            }
+            $source = is_file($file) ? (string) file_get_contents($file) : '';
+            // The checkCredentials body: up to the next method declaration.
+            $result = (bool) preg_match('/function\s+checkCredentials\b(?:(?!\n\s*(?:public|protected|private)\s).)*PasswordService::verify/s', $source);
+        } catch (\Throwable $e) {
+            $result = false;
+        }
+
+        return $result;
+    }
+
+    /**
      * Verify a plaintext password against a stored hash, supporting BOTH schemes.
      * The scheme is chosen by whether the stored salt is empty (new) or not (legacy).
      */

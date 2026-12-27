@@ -192,15 +192,15 @@ class UserService
             return null;
         }
 
-        // Verify supporting BOTH schemes; transparent rehash on success.
-        // See PasswordService - password-hashing migration 2026-06-15.
+        // Verify supporting BOTH schemes; transparent rehash on success where
+        // base can verify the new scheme. See PasswordService.
         if (!PasswordService::verify($password, (string) $user->password_hash, $user->salt ?? '')) {
             return null;
         }
 
-        if (PasswordService::needsUpgrade((string) $user->password_hash, $user->salt ?? '')) {
+        if (PasswordService::shouldRehashOnLogin((string) $user->password_hash, $user->salt ?? '')) {
             try {
-                DB::table('user')->where('id', $user->id)->update(PasswordService::hash($password));
+                DB::table('user')->where('id', $user->id)->update(PasswordService::hashForSite($password));
             } catch (\Throwable $e) {
                 // non-fatal: retried on next login
             }
@@ -214,9 +214,9 @@ class UserService
      */
     public static function updatePassword(int $userId, string $newPassword): bool
     {
-        // Argon2id over plaintext, empty salt (migration 2026-06-15).
+        // In the format this site's base verifies (see PasswordService::hashForSite).
         return DB::table('user')
             ->where('id', $userId)
-            ->update(PasswordService::hash($newPassword)) > 0;
+            ->update(PasswordService::hashForSite($newPassword)) > 0;
     }
 }

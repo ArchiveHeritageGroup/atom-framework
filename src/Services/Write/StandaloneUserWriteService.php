@@ -54,7 +54,7 @@ class StandaloneUserWriteService implements UserWriteServiceInterface
             ];
 
             if (!empty($data['password'])) {
-                $ph = \AtomFramework\Core\Security\PasswordService::hash((string) $data['password']); // SECURITY: was raw unsalted sha1
+                $ph = \AtomFramework\Core\Security\PasswordService::hashForSite((string) $data['password']); // SECURITY: was raw unsalted sha1; site format so base basic auth reads it
                 $userRow['password_hash'] = $ph['password_hash'];
                 $userRow['salt'] = $ph['salt'];
             } elseif (!empty($data['passwordHash'])) {

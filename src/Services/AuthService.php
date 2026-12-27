@@ -78,10 +78,11 @@ class AuthService
         LoginSecurityService::recordAttempt($emailOrUsername, $ip, true);
 
         // Transparent verify-on-login upgrade: rehash a legacy/old-cost credential
-        // to the current scheme. Best-effort - the user is already authenticated.
-        if (PasswordService::needsUpgrade((string) $user->password_hash, $user->salt ?? '')) {
+        // to the current scheme, only where base can verify it (not stock base).
+        // Best-effort - the user is already authenticated.
+        if (PasswordService::shouldRehashOnLogin((string) $user->password_hash, $user->salt ?? '')) {
             try {
-                $new = PasswordService::hash($password);
+                $new = PasswordService::hashForSite($password);
                 DB::table('user')->where('id', $user->id)->update($new);
                 $user->password_hash = $new['password_hash'];
                 $user->salt = $new['salt'];
