@@ -148,6 +148,8 @@ php bin/atom extension:install <name>   # if never installed - symlink + schema
 php bin/atom extension:enable  <name>   # symlink + atom_plugin + serialized list
 ```
 
+After installing the Museum, Library, Gallery or DAM plugin, run `php symfony search:populate` so its levels of description and vocabularies appear on the taxonomy browse pages.
+
 `install` first, then `enable`; `enable` refuses a plugin that was never installed.
 The installer prompts `[Y/n]` for table creation - **answer it before typing the
 next command**, or the next command becomes the answer and the plugin installs
