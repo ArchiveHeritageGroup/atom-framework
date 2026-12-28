@@ -89,6 +89,11 @@ echo -e "  ${GREEN}✓${NC} 7 MVP plugins registered"
 echo ""
 echo -e "${BLUE}Step 2: Re-registering additional enabled plugins...${NC}"
 
+# Preview plugins ("maturity": "preview" in extension.json) that the restored
+# database does not know are registered switched off, and a restored row keeps
+# the state it had: Preview never switches a plugin on or off here.
+PREVIEW_LIST=" $(php -r 'require $argv[1]; echo implode(" ", \AtomFramework\Extensions\PluginMaturity::previewNames($argv[2]));' \
+    "${FRAMEWORK_PATH}/src/Extensions/PluginMaturity.php" "$AHG_PLUGINS" 2>/dev/null) "
 ADDITIONAL=0
 for symlink in ${ATOM_ROOT}/plugins/ahg*Plugin; do
     if [ -L "$symlink" ]; then
@@ -103,10 +108,12 @@ for symlink in ${ATOM_ROOT}/plugins/ahg*Plugin; do
             category=$(grep -o '"category"[[:space:]]*:[[:space:]]*"[^"]*"' "$manifest" | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
             description=$(grep -o '"description"[[:space:]]*:[[:space:]]*"[^"]*"' "$manifest" | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
         fi
+        enabled=1; enabled_update=1
+        case "$PREVIEW_LIST" in *" $plugin_name "*) enabled=0; enabled_update=is_enabled ;; esac
         mysql_cmd -e "
             INSERT INTO atom_plugin (name, class_name, version, is_enabled, category, description, created_at, updated_at)
-            VALUES ('$plugin_name', '$class_name', '$version', 1, '${category:-general}', '$(echo "$description" | sed "s/'/''/g")', NOW(), NOW())
-            ON DUPLICATE KEY UPDATE is_enabled = 1, version = IF(VALUES(version) != '', VALUES(version), version), updated_at = NOW();
+            VALUES ('$plugin_name', '$class_name', '$version', $enabled, '${category:-general}', '$(echo "$description" | sed "s/'/''/g")', NOW(), NOW())
+            ON DUPLICATE KEY UPDATE is_enabled = $enabled_update, version = IF(VALUES(version) != '', VALUES(version), version), updated_at = NOW();
         " 2>/dev/null
         ADDITIONAL=$((ADDITIONAL + 1))
     fi

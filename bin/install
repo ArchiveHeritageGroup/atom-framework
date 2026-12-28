@@ -362,18 +362,18 @@ echo -e "${GREEN}✓ Plugin data loaded${NC}"
 echo ""
 echo -e "${BLUE}Step 6c: Enabling required plugins...${NC}"
 
-# MVP plugins: locked/core + essential operational
-mysql_cmd -e "
-INSERT INTO atom_plugin (name, class_name, version, is_enabled, is_core, is_locked, load_order, category, description, created_at, updated_at) VALUES
-('ahgCorePlugin', 'ahgCorePluginConfiguration', '1.0.0', 1, 1, 1, 5, 'ahg', 'Core framework plugin', NOW(), NOW()),
-('ahgThemeB5Plugin', 'ahgThemeB5PluginConfiguration', '1.2.0', 0, 1, 1, 10, 'theme', 'Bootstrap 5 theme', NOW(), NOW()),
-('ahgSecurityClearancePlugin', 'ahgSecurityClearancePluginConfiguration', '1.0.0', 1, 1, 1, 20, 'ahg', 'Security classification system', NOW(), NOW()),
-('ahgDisplayPlugin', 'ahgDisplayPluginConfiguration', '1.0.0', 1, 1, 1, 30, 'ahg', 'GLAM browse and display profiles', NOW(), NOW()),
-('ahgSettingsPlugin', 'ahgSettingsPluginConfiguration', '1.0.1', 1, 1, 1, 15, 'admin', 'Admin settings and plugin management', NOW(), NOW()),
-('ahgAuditTrailPlugin', 'ahgAuditTrailPluginConfiguration', '1.0.0', 1, 0, 0, 40, 'ahg', 'Compliance audit trail', NOW(), NOW()),
-('ahgBackupPlugin', 'ahgBackupPluginConfiguration', '1.0.0', 1, 0, 0, 50, 'ahg', 'Backup and restore', NOW(), NOW())
-ON DUPLICATE KEY UPDATE is_enabled = 1, version = VALUES(version), updated_at = NOW();
-"
+# MVP plugins: locked/core + essential operational. The SQL lives in
+# database/enable-mvp-plugins.sql so ahgSettingsPlugin/testing/plugin-maturity-check.php can test it.
+# Plugins marked "maturity": "preview" in extension.json are inserted switched off
+# on a new install and left exactly as they are on a re-run or upgrade: Preview
+# never switches a plugin off. Every other plugin is handled as before.
+PREVIEW_CSV=$(php -r 'require $argv[1]; echo implode(",", \AtomFramework\Extensions\PluginMaturity::previewNames($argv[2]));' \
+    "${FRAMEWORK_PATH}/src/Extensions/PluginMaturity.php" "$AHG_PLUGINS")
+if { printf "SET @ahg_preview_plugins = '%s';\n" "$PREVIEW_CSV"; cat "${FRAMEWORK_PATH}/database/enable-mvp-plugins.sql"; } \
+    | mysql --defaults-extra-file="$DB_CNF" "$DB_NAME"; then :; else
+    echo -e "  ${YELLOW}⚠${NC} Registering the MVP plugins reported an error (see above)"
+fi
+[ -z "$PREVIEW_CSV" ] || echo -e "  ${YELLOW}→${NC} Preview plugins (off on new installs, kept as they are on upgrade): ${PREVIEW_CSV//,/, }"
 echo -e "  ${GREEN}✓${NC} ahgCorePlugin enabled (locked)"
 echo -e "  ${GREEN}✓${NC} ahgThemeB5Plugin enabled (locked)"
 echo -e "  ${GREEN}✓${NC} ahgSecurityClearancePlugin enabled (locked)"

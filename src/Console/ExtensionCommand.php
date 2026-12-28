@@ -6,6 +6,7 @@ use AtomFramework\Extensions\ExtensionManager;
 use AtomFramework\Extensions\PluginFetcher;
 use AtomFramework\Extensions\MigrationHandler;
 use AtomFramework\Extensions\ExtensionProtection;
+use AtomFramework\Extensions\PluginMaturity;
 use AtomFramework\Helpers\PathResolver;
 
 class ExtensionCommand
@@ -804,15 +805,16 @@ class ExtensionCommand
             $this->line('');
             $this->info('✓ ENABLED:');
             $this->line('─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────');
-            $this->line(sprintf('  %-30s %-12s %-35s %s', 'Name', 'Version', 'Machine Name', 'Description'));
+            $this->line(sprintf('  %-30s %-12s %-11s %-35s %s', 'Name', 'Version', 'Maturity', 'Machine Name', 'Description'));
             $this->line('─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────');
 
             foreach ($enabledList as $machineName => $ext) {
                 $name = $ext['name'] ?? $machineName;
                 $desc = $ext['description'] ?? '';
-                $this->line(sprintf('  %-30s %-12s %-35s %s',
+                $this->line(sprintf('  %-30s %-12s %-11s %-35s %s',
                     $this->truncate($name, 30),
                     $ext['local_version'],
+                    PluginMaturity::of($ext),
                     $machineName,
                     $this->truncate($desc, 50)
                 ));
@@ -824,15 +826,16 @@ class ExtensionCommand
             $this->line('');
             $this->line('○ LOCAL (Not enabled):');
             $this->line('─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────');
-            $this->line(sprintf('  %-30s %-12s %-35s %s', 'Name', 'Version', 'Machine Name', 'Description'));
+            $this->line(sprintf('  %-30s %-12s %-11s %-35s %s', 'Name', 'Version', 'Maturity', 'Machine Name', 'Description'));
             $this->line('─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────');
 
             foreach ($localNotEnabled as $machineName => $ext) {
                 $name = $ext['name'] ?? $machineName;
                 $desc = $ext['description'] ?? '';
-                $this->line(sprintf('  %-30s %-12s %-35s %s',
+                $this->line(sprintf('  %-30s %-12s %-11s %-35s %s',
                     $this->truncate($name, 30),
                     $ext['local_version'] ?? '?',
+                    PluginMaturity::of($ext),
                     $machineName,
                     $this->truncate($desc, 50)
                 ));
@@ -844,16 +847,17 @@ class ExtensionCommand
             $this->line('');
             $this->line("\033[36m⬇ AVAILABLE (Download):\033[0m");
             $this->line('─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────');
-            $this->line(sprintf('  %-30s %-12s %-35s %s', 'Name', 'Version', 'Machine Name', 'Description'));
+            $this->line(sprintf('  %-30s %-12s %-11s %-35s %s', 'Name', 'Version', 'Maturity', 'Machine Name', 'Description'));
             $this->line('─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────');
 
             foreach ($remoteAvailable as $machineName => $ext) {
                 $name = $ext['name'] ?? $machineName;
                 $version = $ext['version'] ?? '?';
                 $desc = $ext['description'] ?? '';
-                $this->line(sprintf('  %-30s %-12s %-35s %s',
+                $this->line(sprintf('  %-30s %-12s %-11s %-35s %s',
                     $this->truncate($name, 30),
                     $version,
+                    PluginMaturity::of($ext),
                     $machineName,
                     $this->truncate($desc, 50)
                 ));
@@ -871,6 +875,9 @@ class ExtensionCommand
             count($remoteAvailable)
         ));
         $this->line('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
+        $this->line('  Maturity: preview = off on new installs, an administrator may switch it on;');
+        $this->line('            deprecated = still working, removed no earlier than 5.0.');
 
         if (!empty($updates)) {
             $this->line('');
