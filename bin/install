@@ -262,7 +262,12 @@ echo -e "${BLUE}Step 5: Enabling themes and plugins...${NC}"
 REQUIRED_PLUGINS="sfDcPlugin arDominionB5Plugin ahgCorePlugin ahgThemeB5Plugin \
 ahgSecurityClearancePlugin sfEacPlugin sfEadPlugin sfIsaarPlugin sfIsadPlugin \
 arDacsPlugin sfIsdfPlugin sfIsdiahPlugin sfModsPlugin sfRadPlugin sfSkosPlugin \
-ahgDisplayPlugin ahgSettingsPlugin"
+ahgDisplayPlugin ahgSettingsPlugin ahgAuditTrailPlugin ahgBackupPlugin"
+# Every plugin Step 6c switches on in atom_plugin must be in this list too: base
+# AtoM loads plugins from this list only, while the theme reads atom_plugin. A
+# plugin on in one and missing from the other links to routes that were never
+# loaded (28 Dec 2026: ahgAuditTrailPlugin missing here, so every description
+# page returned an error to administrators on a new install).
 
 # Private, unpredictable scratch folder (fixed /tmp names could be pre-created by another user).
 PL_TMP=$(mktemp -d)
