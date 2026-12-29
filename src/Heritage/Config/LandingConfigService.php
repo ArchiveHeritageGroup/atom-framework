@@ -200,7 +200,7 @@ class LandingConfigService
                 ->whereIn('al.action', ['create', 'update'])
                 ->whereNotNull('al.record_id')
                 ->orderByDesc('al.created_at')
-                ->limit($limit);
+                ->limit($limit * 5);
 
             return $query->select(
                 'al.id',
@@ -211,6 +211,9 @@ class LandingConfigService
                 'io.title as object_title'
             )
                 ->get()
+                // #252: drafts and restricted records never appear in the public activity list.
+                ->pipe(fn ($rows) => $rows->whereIn('record_id', \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->visibleToViewer($rows->pluck('record_id')->all())))
+                ->take($limit)
                 ->map(fn ($row) => [
                     'user' => $row->user_name ?? 'Anonymous',
                     'action' => $row->action,
@@ -248,7 +251,7 @@ class LandingConfigService
             ->where('pub_status.status_id', 160) // Published
             ->whereNotNull('io.parent_id')
             ->orderByDesc('o.created_at')
-            ->limit($limit);
+            ->limit($limit * 5);
 
         if ($institutionId !== null) {
             $query->where('io.repository_id', $institutionId);
@@ -264,6 +267,11 @@ class LandingConfigService
             'o.created_at'
         )
             ->get()
+            // #252: embargoed, classified, donor-restricted, ICIP and ODRL records stay off the landing page.
+            ->pipe(fn ($rows) => $rows->whereIn('id', \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->visibleToViewer($rows->pluck('id')->all())))
+            ->unique('id')
+            ->take($limit)
+            ->values()
             ->map(fn ($row) => [
                 'id' => $row->id,
                 'slug' => $row->slug,

@@ -144,6 +144,97 @@ class SearchAccessFilterService
         return array_values(array_unique(array_merge($classRestricted, $donorRestricted, $embargoed, $icipRestricted, $odrlRestricted, $fromSources)));
     }
 
+    /** @var array<string, int[]> restricted ids per viewer, for this request */
+    private array $listCache = [];
+
+    /**
+     * Of these description ids, the ones this viewer may see in any list, search helper, feed or record
+     * reference: published (unless the viewer sees drafts) and not hidden by classification, donor
+     * restriction, full embargo, ICIP or ODRL (#252). Order is kept.
+     */
+    public function visibleIds(array $ids, ?int $userId, bool $seesDrafts): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        if (!$ids) {
+            return [];
+        }
+        if (!$seesDrafts) {
+            $published = array_map('intval', DB::table('status')->whereIn('object_id', $ids)
+                ->where('type_id', 158)->where('status_id', 160)->pluck('object_id')->all());
+            $ids = array_values(array_intersect($ids, $published));
+        }
+        $key = (string) $userId;
+        $hidden = $this->listCache[$key] ??= $this->getRestrictedObjectIds($userId);
+
+        return $hidden ? array_values(array_diff($ids, $hidden)) : $ids;
+    }
+
+    /** visibleIds() for one description. */
+    public function canSee(int $id, ?int $userId, bool $seesDrafts): bool
+    {
+        return [] !== $this->visibleIds([$id], $userId, $seesDrafts);
+    }
+
+    /**
+     * The signed-in viewer of this request: [user id or null, sees drafts]. Drafts are for staff
+     * (administrator, editor, contributor) and groups granted "View draft", as in the description
+     * browse and the treeview; being signed in is not enough.
+     */
+    public static function viewer(): array
+    {
+        try {
+            $user = \sfContext::getInstance()->getUser();
+        } catch (\Throwable $e) {
+            return [null, false];
+        }
+        $id = $user->isAuthenticated() ? (int) $user->getAttribute('user_id') : 0;
+        if (!$id) {
+            return [null, false];
+        }
+        try {
+            $drafts = $user->hasCredential(['administrator', 'editor', 'contributor'], false)
+                || \AtomExtensions\Services\AclService::check((object) ['id' => 1], 'viewDraft', $user->user ?? null);
+        } catch (\Throwable $e) {
+            $drafts = false; // fail closed
+        }
+
+        return [$id, $drafts];
+    }
+
+    /** visibleIds() for the viewer of this request. */
+    public function visibleToViewer(array $ids): array
+    {
+        [$userId, $drafts] = self::viewer();
+
+        return $this->visibleIds($ids, $userId, $drafts);
+    }
+
+    /** Whether the viewer of this request may see this record's draft status: published, or staff (#252). */
+    public function viewerMaySeeDraftState(int $id): bool
+    {
+        return self::viewer()[1]
+            || DB::table('status')->where('object_id', $id)->where('type_id', 158)->where('status_id', 160)->exists();
+    }
+
+    /**
+     * Keep only the records (objects with an id) the viewer of this request may see, in order (#252).
+     *
+     * @return object[]
+     */
+    public function filterVisible($items): array
+    {
+        $items = is_array($items) ? array_values($items) : iterator_to_array($items, false);
+        $keep = array_flip($this->visibleToViewer(array_map(static fn ($i) => (int) $i->id, $items)));
+
+        return array_values(array_filter($items, static fn ($i) => isset($keep[(int) $i->id])));
+    }
+
+    /** canSee() for the viewer of this request. */
+    public function viewerCanSee(int $id): bool
+    {
+        return [] !== $this->visibleToViewer([$id]);
+    }
+
     /**
      * Whether a record page must be refused: classification, donor
      * restriction, full embargo, and an ODRL prohibition on use (search already
