@@ -448,9 +448,13 @@ class DiscoveryService
                     DB::raw('COUNT(*) as view_count')
                 )
                 ->orderByDesc('view_count')
-                ->limit($limit);
+                ->limit($limit * 5);
 
             $items = $query->get()
+                // #252: clicks are logged for any record; drafts and restricted records are not shown.
+                ->pipe(fn ($rows) => $rows->whereIn('id', \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->visibleToViewer($rows->pluck('id')->all())))
+                ->take($limit)
+                ->values()
                 ->map(fn ($item) => [
                     'id' => $item->id,
                     'title' => $item->title ?? 'Untitled',
@@ -491,9 +495,12 @@ class DiscoveryService
             ->whereNotNull('io.parent_id')
             ->when($institutionId, fn ($q) => $q->where('io.repository_id', $institutionId))
             ->orderByDesc('o.created_at')
-            ->limit($limit)
+            ->limit($limit * 5)
             ->select('io.id', 'ioi.title', 's.slug')
             ->get()
+            ->pipe(fn ($rows) => $rows->whereIn('id', \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->visibleToViewer($rows->pluck('id')->all()))) // #252
+            ->take($limit)
+            ->values()
             ->map(fn ($item) => [
                 'id' => $item->id,
                 'title' => $item->title ?? 'Untitled',
