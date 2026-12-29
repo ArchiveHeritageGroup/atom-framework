@@ -1,13 +1,13 @@
 <div align="center">
 
-# 🏛️ AtoM Extensions
+# 🏛️ AHG Extensions for AtoM - framework
 
 **Extending Access to Memory for Modern Archives**
 
-[![AtoM Version](https://img.shields.io/badge/AtoM-2.8.x--2.10.x-blue.svg)](https://www.accesstomemory.org/)
-[![PHP Version](https://img.shields.io/badge/PHP-8.3-purple.svg)](https://php.net/)
-[![License](https://img.shields.io/badge/License-GPL--3.0-green.svg)](LICENSE)
-[![Extensions](https://img.shields.io/badge/Extensions-19+-orange.svg)](#-available-extensions)
+[![AtoM Version](https://img.shields.io/badge/AtoM-2.9--2.10-blue.svg)](https://www.accesstomemory.org/)
+[![PHP Version](https://img.shields.io/badge/PHP-8.1%2B-purple.svg)](https://php.net/)
+[![License](https://img.shields.io/badge/License-AGPL--3.0--or--later-green.svg)](LICENSE)
+[![Plugins](https://img.shields.io/badge/Plugins-121-orange.svg)](#-available-extensions)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952b3.svg)](https://getbootstrap.com/)
 [![Laravel](https://img.shields.io/badge/Laravel-Query%20Builder-red.svg)](https://laravel.com/)
 
@@ -104,7 +104,7 @@
 
 ---
 
-### AtoM Extensions Adds
+### AHG Extensions for AtoM Adds
 
 | Feature | Base AtoM | + Extensions |
 |---------|:---------:|:------------:|
@@ -188,7 +188,7 @@
 
 **AtoM** = Rock-solid archival foundation trusted by national archives, universities, and cultural institutions worldwide.
 
-**AtoM Extensions** = Enterprise features, multi-sector support, regulatory compliance, modern UI, and AI capabilities.
+**AHG Extensions for AtoM** = Enterprise features, multi-sector support, regulatory compliance, modern UI, and AI capabilities.
 
 ---
 
@@ -208,8 +208,8 @@
 │  ├── ahgSecurityClearancePlugin (Required - Locked)             │
 │  └── [Optional Plugins...]                                      │
 ├─────────────────────────────────────────────────────────────────┤
-│  LAYER 3: Provenance AI (Optional - API)                        │
-│  └── AI-powered entity extraction for archivists                │
+│  Optional: the AHG AI gateway, used by ahgAIPlugin for NER,     │
+│  summaries, translation and OCR                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -217,31 +217,17 @@
 
 ## ⚡ Installation
 
-> ### ⚠️ What the installer changes in your AtoM
+> ### Base AtoM is not modified
 >
-> **`bin/install` overwrites 38 base AtoM files** from `atom-framework/patches/`, which
-> mirrors the AtoM root. You should know this before you run it on an existing
-> installation.
+> `bin/install` leaves every base AtoM file as upstream ships it: nothing under `apps/`,
+> `lib/`, `vendor/` or `config/` is touched, and the plugins load through AtoM's own
+> `plugins` setting. Where base AtoM has a fault, the fix is made in a plugin or in this
+> framework.
 >
-> These patches carry real fixes, several of them security fixes that upstream AtoM
-> 2.10.1 does not have - a cryptographically secure password salt replacing
-> `md5(rand(100000, 999999) . $email)`, `escapeshellarg()` on a `pdftotext` call,
-> `unserialize(..., ['allowed_classes' => false])` object-injection hardening, and an
-> ACL duplicate-role fix. The patched files include `lib/model/QubitUser.php`,
-> `lib/model/QubitActor.php`, `lib/model/QubitInformationObject.php`,
-> `qbAclPlugin/lib/QubitAcl.class.php`, `apps/qubit/config/security.yml`, and 11 South
-> African i18n message files.
->
-> **Three consequences to plan for:**
->
-> 1. **An AtoM version upgrade discards them.** Upstream files replace the patched ones
->    and the fixes above silently revert. Nothing warns you.
-> 2. **Re-running `bin/install` after an upgrade can revert upstream fixes**, because it
->    copies these files unconditionally. **Diff before you install.**
-> 3. **Patched files carry no marker**, so you cannot tell by reading one whether it is
->    patched or pristine.
->
-> The full list and the upstream diffs are in
+> `atom-framework/patches/` still holds older replacement copies of some base files, which
+> are applied only with the optional `--with-base-patches` flag. Do not use it: an AtoM
+> upgrade silently discards those copies, and re-applying them after an upgrade can revert
+> upstream fixes. The background is in
 > [issue #274](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/274).
 > Take a backup of your AtoM tree and database before installing.
 
@@ -249,11 +235,15 @@
 
 | Component | Minimum | Recommended |
 |-----------|---------|-------------|
-| **AtoM** | 2.8.0 | 2.10.x |
-| **PHP** | 8.2 | 8.3 |
+| **AtoM** | 2.9 | 2.10.2 |
+| **PHP** | 8.1 | 8.3 (Ubuntu's own packages; AtoM 2.10 does not run on 8.5) |
 | **MySQL** | 8.0 | 8.0+ |
-| **Elasticsearch** | 5.x | 7.10 (AtoM 2.10; ES 8.x not supported) |
-| **OS** | Ubuntu 20.04 | Ubuntu 22.04 LTS |
+| **Elasticsearch** | 6.8 | 7.10 (ES 8.x not supported by AtoM 2.10) |
+| **OS** | Ubuntu 22.04 | Ubuntu 24.04 LTS |
+
+AtoM 2.8 is not supported: it is the last release on PHP 7.4, and the framework is built on
+Laravel 10, which needs PHP 8.1 or later. `php8.3-gd` is also required and is missing from
+AtoM's documented package list.
 
 Also required: **Composer 2.x** (resolves the framework's 16 PHP dependencies),
 and **ImageMagick + `php8.3-imagick`**, which base AtoM needs to generate
@@ -281,57 +271,11 @@ sudo ./ahg-installer.sh
 
 ## 📦 Available Extensions
 
-### Required (Core - Locked)
-
-| Extension | Description |
-|-----------|-------------|
-| **ahgThemeB5Plugin** | Bootstrap 5 responsive theme |
-| **ahgSecurityClearancePlugin** | Security classification (Public to Top Secret) |
-
-### GLAM Sector Plugins
-
-| Extension | Description | Standards |
-|-----------|-------------|-----------|
-| **ahgLibraryPlugin** | Library cataloging | RDA, MARC21 |
-| **ahgMuseumPlugin** | Museum cataloging | CCO, Collections Procedures |
-| **arGalleryPlugin** | Visual arts/gallery | CCO, CDWA |
-| **ahgDAMPlugin** | Digital Asset Management | Dublin Core, IPTC |
-
-### Research & Access
-
-| Extension | Description |
-|-----------|-------------|
-| **ahgResearchPlugin** | Researcher portal, workspace, reading room booking |
-| **ahgAccessRequestPlugin** | Access request workflow management |
-
-### Compliance & Governance
-
-| Extension | Description |
-|-----------|-------------|
-| **ahgPrivacyPlugin** | Multi-jurisdiction privacy (GDPR, POPIA, CCPA, PIPEDA, LGPD) |
-| **ahgHeritageAccountingPlugin** | Heritage asset accounting (10 standards) |
-| **ahgExtendedRightsPlugin** | Rights statements & embargo management |
-
-### Utilities
-
-| Extension | Description |
-|-----------|-------------|
-| **ahgBackupPlugin** | Automated backup & restore |
-| **ahgAuditTrailPlugin** | Comprehensive audit logging |
-| **ahgDisplayPlugin** | Display profiles & viewing modes |
-| **ahgDonorAgreementPlugin** | Donor agreements with reminders |
-| **ahgVendorPlugin** | Vendor/supplier management |
-| **ahgConditionPlugin** | Condition assessment & conservation |
-| **ahgLandingPagePlugin** | Drag-and-drop landing page builder |
-
-### AI & Advanced Features
-
-| Extension | Description |
-|-----------|-------------|
-| **ahgNerPlugin** | Named Entity Recognition |
-| **ahg3DModelPlugin** | 3D model viewer & thumbnails |
-| **IiifViewerFramework** | IIIF deep zoom image viewer |
-| **ahgRicExplorerPlugin** | Records in Contexts graph viewer |
+This repository holds no plugins. The 121 plugins (one generated runtime, one core, 107
+that depend on other AHG plugins and 12 independent ones) live in
+[atom-ahg-plugins](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins#plugin-catalogue),
+which lists each one with its tables, its dependencies and what it does. Every plugin can be
+installed or left out on its own, except the core and the generated runtime.
 
 ---
 
@@ -373,29 +317,23 @@ php bin/atom extension:discover          # List available
 php bin/atom extension:enable <name>     # Enable
 php bin/atom extension:disable <name>    # Disable
 
-# Framework Management
+# Framework
 php bin/atom framework:version           # Version
-php bin/atom update                      # Update
-php bin/atom migrate run                 # Migrations
-
-# Maintenance
-php bin/atom backup:create               # Backup
-php bin/atom cc                          # Clear cache
-php bin/atom help                        # Help
+php bin/atom list                        # Every command
 ```
 
 ---
 
-## 🤖 Provenance AI
+## 🗺️ Release lines
 
-AI-powered entity extraction for archivists:
+| Line | Branch | Takes |
+|------|--------|-------|
+| Stable 2.19.x | `main` | Defect, security, hardening and conformance fixes only |
+| Next 3.0.0 | `atom-framework-3` | New work, released with plugins 4.0.0 and catalogue 1.14.0 at the end of March 2027 |
 
-- **People** - Names, roles, relationships
-- **Places** - Locations, coordinates
-- **Organizations** - Companies, institutions
-- **Dates** - Events, periods
-
-[Learn more →](https://theahg.co.za/provenance-ai)
+Every fix made on `main` is merged forward into `atom-framework-3`. The roadmap and its
+progress are in the plugins repository:
+[docs/roadmap-next.md](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md).
 
 ---
 
@@ -404,8 +342,8 @@ AI-powered entity extraction for archivists:
 | Document | Description |
 |----------|-------------|
 | **[INSTALLATION.md](INSTALLATION.md)** | Complete installation guide |
-| [docs/](docs/) | User guides for each plugin |
-| [CHANGELOG.md](CHANGELOG.md) | Version history |
+| [User guides](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/tree/main/docs) | User and technical manuals, in the catalogue repository |
+| [Releases](https://github.com/ArchiveHeritageGroup/atom-framework/releases) | Version history |
 
 ---
 
