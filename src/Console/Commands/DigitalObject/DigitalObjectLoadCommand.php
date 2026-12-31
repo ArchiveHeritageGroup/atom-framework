@@ -291,25 +291,13 @@ EOF;
 
     private function checkUrlExistsWithCurl(string $url): bool
     {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_NOBODY => true,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_TIMEOUT => 5,
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-            CURLOPT_USERAGENT => 'AtoM URL Validator/1.0',
+        // Outbound policy (#294): the operator chose these URLs, so the allow list
+        // is skipped, but internal addresses are refused and every hop is logged.
+        $r = \AtomFramework\Services\HttpClientService::request('HEAD', $url, null, ['User-Agent' => 'AtoM URL Validator/1.0'], [
+            'timeout' => 5, 'connectTimeout' => 5, 'configuredTarget' => true, 'caller' => 'digitalobject:load',
         ]);
 
-        curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $ch = null;
-
-        return ($httpCode >= 200 && $httpCode < 400);
+        return null === $r['error'] && $r['status'] >= 200 && $r['status'] < 400;
     }
 
     private function addDigitalObject(int $objectId, string $path, $conn, ?string $pathPrefix, bool $linkSource, bool $doReplace, ?string $limit): void

@@ -53,3 +53,18 @@ jobs:
       # every request on a stock base; plugins:sync must never put one there.
       - name: Plugin activation built-ins
         run: php tests/plugin-activation-builtin-check.php
+
+  outbound-policy:
+    name: Outbound HTTP policy
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, json, curl
+
+      # #294: internal and metadata addresses refused, allow list and monitor/enforce
+      # modes, webhook and AI gateway exemptions. No database, no network.
+      - name: Outbound policy
+        run: php tests/outbound-policy-check.php

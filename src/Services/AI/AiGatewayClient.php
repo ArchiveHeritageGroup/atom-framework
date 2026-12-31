@@ -176,10 +176,13 @@ class AiGatewayClient
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
         ]);
+        $started = microtime(true);
         $body = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
         curl_close($ch);
+        // Multipart upload cannot go through HttpClientService; still recorded in the outbound log (#294).
+        \AtomFramework\Services\OutboundPolicy::log('POST', $this->baseUrl.'/'.ltrim($path, '/'), ['decision' => 'allowed', 'reason' => 'AI gateway file upload'], [], null, $status, $error ?: null, (int) round((microtime(true) - $started) * 1000));
 
         return $this->serviceResult($status, false === $body ? '' : (string) $body, $error);
     }

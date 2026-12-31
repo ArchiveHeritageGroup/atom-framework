@@ -2,6 +2,9 @@
 
 namespace AtomFramework\Services;
 
+// Loaded explicitly: some callers include this file directly, and a classmap built before #294 does not list it.
+require_once __DIR__ . '/OutboundPolicy.php';
+
 /**
  * HTTP Client Service - safe outbound HTTP with SSRF protection.
  *
@@ -25,13 +28,6 @@ class HttpClientService
 
     /** Allowed URL schemes */
     private const ALLOWED_SCHEMES = ['http', 'https'];
-
-    /** Blocked hostnames (cloud metadata endpoints) */
-    private const BLOCKED_HOSTS = [
-        '169.254.169.254',
-        'metadata.google.internal',
-        'metadata.internal',
-    ];
 
     /** User agent string */
     private const USER_AGENT = 'AtoM-Heratio/2.8 (Archive Management System)';
@@ -95,35 +91,21 @@ class HttpClientService
             return $result;
         }
 
-        // Check blocked hosts
+        // Outbound policy (#294): metadata hosts, DNS, internal addresses, allow
+        // list. Re-run on every redirect hop because redirects come back through
+        // request(). The AI gateway passes trustedHost: /etc/hosts pins
+        // ai.theahg.co.za to 127.0.0.1 so its traffic stays on the box, and only
+        // that named host is exempt from the internal-address refusal.
         $host = $parsed['host'];
-        if (self::isBlockedHost($host)) {
-            $result['error'] = 'Host is blocked (metadata endpoint)';
+        $resolvedIps = OutboundPolicy::resolve($host);
+        $decision = OutboundPolicy::check($host, $resolvedIps, $options);
+        if ('refused' === $decision['decision']) {
+            OutboundPolicy::log($method, $url, $decision, $options, $resolvedIps[0] ?? null, null, null, null);
+            $result['error'] = 'Outbound call refused: ' . $decision['reason'];
+            $result['refused'] = true;
             return $result;
         }
-
-        // DNS pre-resolution to prevent DNS rebinding
-        $resolvedIps = gethostbynamel($host);
-        if ($resolvedIps === false) {
-            $result['error'] = 'DNS resolution failed for: ' . $host;
-            return $result;
-        }
-
-        // Check all resolved IPs for private ranges - unless the caller vouches
-        // for exactly this host. The guard exists for URLs a user can influence;
-        // an administrator-configured service on this network is not that. The
-        // AHG AI gateway is the case in point: /etc/hosts pins ai.theahg.co.za
-        // to 127.0.0.1 so its traffic stays on the box, and from 2026-08-24
-        // this check refused every gateway call - chat, embeddings, vision -
-        // with each feature quietly falling back. Only the named host is
-        // exempt; a redirect elsewhere is re-checked in full.
-        $trusted = isset($options['trustedHost']) && 0 === strcasecmp((string) $options['trustedHost'], $host);
-        foreach ($trusted ? [] : $resolvedIps as $ip) {
-            if (self::isPrivateIp($ip)) {
-                $result['error'] = 'Target resolves to private IP: ' . $ip;
-                return $result;
-            }
-        }
+        $started = microtime(true);
 
         // Build curl request
         $timeout = (int) ($options['timeout'] ?? self::DEFAULT_TIMEOUT);
@@ -180,6 +162,8 @@ class HttpClientService
             if ($body !== null) {
                 curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
             }
+        } elseif ($method === 'HEAD') {
+            curl_setopt($ch, CURLOPT_NOBODY, true);
         } elseif ($method !== 'GET') {
             curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
             if ($body !== null) {
@@ -190,7 +174,8 @@ class HttpClientService
         // Use first resolved IP to prevent DNS rebinding on actual connection
         if (!empty($resolvedIps)) {
             $port = $parsed['port'] ?? ($scheme === 'https' ? 443 : 80);
-            curl_setopt($ch, CURLOPT_RESOLVE, [$host . ':' . $port . ':' . $resolvedIps[0]]);
+            $pin = str_contains($resolvedIps[0], ':') ? '[' . $resolvedIps[0] . ']' : $resolvedIps[0];
+            curl_setopt($ch, CURLOPT_RESOLVE, [trim($host, '[]') . ':' . $port . ':' . $pin]);
         }
 
         $responseBody = curl_exec($ch);
@@ -198,6 +183,7 @@ class HttpClientService
         $error = curl_error($ch);
         $errno = curl_errno($ch);
         curl_close($ch);
+        OutboundPolicy::log($method, $url, $decision, $options, $resolvedIps[0], $httpCode, $errno ? ($error ?: 'curl error ' . $errno) : null, (int) round((microtime(true) - $started) * 1000));
 
         if ($responseBody === false || $errno !== 0) {
             $result['error'] = $error ?: 'curl error ' . $errno;
@@ -235,7 +221,7 @@ class HttpClientService
                 if (strcasecmp((string) ($next['host'] ?? ''), (string) $host) !== 0
                     || ('https' === strtolower((string) $scheme) && 'https' !== strtolower((string) ($next['scheme'] ?? '')))) {
                     $headers = self::withoutCredentials($headers);
-                    unset($redirectOptions['trustedHost']);
+                    unset($redirectOptions['trustedHost'], $redirectOptions['configuredTarget']);
                 }
 
                 // Re-validate the redirect target (SSRF protection on redirects)
@@ -250,14 +236,6 @@ class HttpClientService
         return $result;
     }
 
-    /**
-     * Check if an IP address is in a private/reserved range.
-     *
-     * Blocks: RFC 1918, link-local, loopback, multicast, reserved
-     *
-     * @param string $ip The IP address to check
-     * @return bool True if the IP is private/reserved
-     */
     /** Headers without credentials (Authorization, cookies, API keys, tokens). */
     private static function withoutCredentials(array $headers): array
     {
@@ -273,33 +251,15 @@ class HttpClientService
         return $out;
     }
 
+    /** Internal, reserved or metadata address (kept for callers; the rules live in OutboundPolicy). */
     public static function isPrivateIp(string $ip): bool
     {
-        // Check against blocked hosts list
-        if (in_array($ip, self::BLOCKED_HOSTS, true)) {
-            return true;
-        }
-
-        return filter_var(
-            $ip,
-            FILTER_VALIDATE_IP,
-            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
-        ) === false;
+        return OutboundPolicy::isInternalIp($ip) || OutboundPolicy::isMetadataAddress($ip);
     }
 
-    /**
-     * Check if a hostname is in the blocked list.
-     */
+    /** Cloud metadata hostname or address. */
     public static function isBlockedHost(string $host): bool
     {
-        $normalized = strtolower(trim($host));
-
-        foreach (self::BLOCKED_HOSTS as $blocked) {
-            if ($normalized === $blocked) {
-                return true;
-            }
-        }
-
-        return false;
+        return OutboundPolicy::isMetadataAddress($host);
     }
 }

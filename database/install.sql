@@ -755,3 +755,24 @@ CREATE TABLE IF NOT EXISTS display_mode_audit (
     INDEX idx_module (module),
     INDEX idx_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Changes to display preferences (DisplayPreferenceRepository, GlobalDisplaySettingsRepository)';
+
+-- Outbound HTTP policy (#294). Same as database/migrations/2026_12_31_outbound_http_log.sql, which brings existing sites up to date.
+CREATE TABLE IF NOT EXISTS outbound_http_log (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    created_at DATETIME NOT NULL,
+    caller VARCHAR(255) NOT NULL COMMENT 'Class::method that made the call',
+    method VARCHAR(10) NOT NULL,
+    scheme VARCHAR(10) NOT NULL,
+    host VARCHAR(255) NOT NULL,
+    port INT NULL,
+    path VARCHAR(500) NULL COMMENT 'no query string: queries can carry keys',
+    resolved_ip VARCHAR(45) NULL,
+    decision VARCHAR(20) NOT NULL COMMENT 'allowed, unlisted (monitor mode, let through), refused',
+    reason VARCHAR(255) NULL,
+    status_code SMALLINT NULL,
+    error VARCHAR(255) NULL,
+    duration_ms INT NULL,
+    INDEX idx_outbound_created (created_at),
+    INDEX idx_outbound_host (host, created_at),
+    INDEX idx_outbound_decision (decision, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Outbound HTTP calls (OutboundPolicy)';
