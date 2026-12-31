@@ -38,3 +38,18 @@ jobs:
       # plugin directories across all three legitimate roots.
       - name: Extension protection
         run: php tests/extension_protection_test.php
+
+  plugin-activation:
+    name: Plugin list keeps base built-ins out
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, json
+
+      # sfPluginAdminPlugin (or any base built-in) in the `plugins` setting hangs
+      # every request on a stock base; plugins:sync must never put one there.
+      - name: Plugin activation built-ins
+        run: php tests/plugin-activation-builtin-check.php

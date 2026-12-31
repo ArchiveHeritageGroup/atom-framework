@@ -95,19 +95,44 @@ final class PluginActivation
      */
     public static function desired(string $rootDir, bool $prune = false): array
     {
-        $current = self::current();
-
         $enabled = [];
         $disabled = [];
 
         foreach (DB::table('atom_plugin')->get() as $record) {
             if ((int) $record->is_enabled === 1) {
-                $enabled[$record->name] = true;
+                $enabled[] = $record->name;
             } else {
-                $disabled[$record->name] = true;
+                $disabled[] = $record->name;
             }
         }
 
+        return self::compute(self::current(), $enabled, $disabled, $rootDir, $prune);
+    }
+
+    /**
+     * Plugins base AtoM's own ProjectConfiguration enables in code (stock 2.10.2
+     * and the framework template list the same ten).
+     *
+     * They never belong in the `plugins` setting. atom_plugin carries rows for
+     * several of them (qbAclPlugin, sfPluginAdminPlugin, sfPropelPlugin are
+     * locked rows), and copying those rows into the setting puts
+     * sfPluginAdminPlugin in the list it reads itself: its initialize() then
+     * enables itself again, recurses, and every request on a stock base hangs
+     * and ends in a 500 (found on a stock 2.10.2 replica, 30 December 2026).
+     */
+    public const BUILT_IN = [
+        'qbAclPlugin', 'qtAccessionPlugin', 'sfDrupalPlugin', 'sfHistoryPlugin',
+        'arElasticSearchPlugin', 'sfPropelPlugin', 'sfThumbnailPlugin',
+        'sfTranslatePlugin', 'sfWebBrowserPlugin', 'sfPluginAdminPlugin',
+    ];
+
+    /**
+     * The list itself, from the current setting and the atom_plugin names. No
+     * database access, so it can be tested on its own.
+     */
+    public static function compute(array $current, array $enabled, array $disabled, string $rootDir, bool $prune = false): array
+    {
+        $disabled = array_flip($disabled);
         $plugins = [];
 
         foreach ($current as $name) {
@@ -127,7 +152,7 @@ final class PluginActivation
         }
 
         // Anything enabled in the table and not yet in the list.
-        foreach (array_keys($enabled) as $name) {
+        foreach ($enabled as $name) {
             if (!in_array($name, $plugins, true)) {
                 $plugins[] = $name;
             }
@@ -141,6 +166,11 @@ final class PluginActivation
         }));
 
         $plugins = PluginLoader::filterPluginsByDependencies($plugins, $rootDir);
+
+        // Built-ins go only after the dependency check, so a plugin that names
+        // one as a dependency still sees it. Also removes one already in the
+        // setting, which heals a site the old sync left hanging.
+        $plugins = array_values(array_diff($plugins, self::BUILT_IN));
 
         return self::orderCoreFirst($plugins);
     }
